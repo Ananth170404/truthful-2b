@@ -1,0 +1,18 @@
+# secrets
+.env
+kaggle.json
+
+# models and data live on Hugging Face, not here
+*.safetensors
+*.gguf
+*.bin
+checkpoints/
+
+# full transcripts are large; summaries are kept
+results/*.jsonl
+
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
