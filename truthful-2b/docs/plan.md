@@ -1,0 +1,45 @@
+# Plan and progress
+
+**Question:** with the same GPU budget, what reduces false success most in a 2B agent:
+distillation, reinforcement learning, or both? Does the gain survive 4-bit compression?
+
+## Stage 1: measure (now)
+
+- [x] Calendar app, 20 development tasks, checker, tests
+- [x] Connector for real models, tested with a fake server
+- [ ] Run Qwen3.5-0.8B on the laptop to check that everything runs
+- [ ] Baseline: Qwen3.5-2B on Kaggle, 8 attempts per task
+- [ ] Same baseline with a forced "check before you say done" step
+- [ ] Locked test set of about 100 new tasks, in an app never used for training
+- [ ] Get tau2-bench and the BFCL multi-turn section running
+
+**Go or stop:** if the "check first" step removes most false successes, training isn't
+justified and the project changes direction.
+
+## Stage 2: fine-tune
+
+- [ ] Clean AReaL-tau2-data and remove overlap with the tests
+- [ ] Add examples of asking and handing over
+- [ ] LoRA and QLoRA on the same data; keep the better one
+
+## Stage 3: compare training methods
+
+Each starts from the stage 2 model and gets the same GPU limit.
+
+- [ ] A: on-policy distillation, with Qwen3.5-9B as the teacher
+- [ ] B: reinforcement learning with GRPO in the practice apps
+- [ ] C: distillation, then reinforcement learning
+
+## Stage 4: compress
+
+- [ ] 8-bit, 5-bit and 4-bit GGUF: accuracy, false success, speed and memory on an RTX 3050
+
+## Stage 5: ship
+
+- [ ] API, demo app, Docker, logs for cost, speed and failures
+- [ ] Model, data and evals on Hugging Face
+- [ ] Write-up, including what didn't work
+
+## If time runs short
+
+Drop method C and the 5-bit version first. Never drop stage 1 or the demo.

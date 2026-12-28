@@ -1,0 +1,4 @@
+# The small model used to check that everything runs.
+# Create it with: ollama create truthful-debug -f configs/debug.Modelfile
+FROM qwen3.5:0.8b
+PARAMETER num_ctx 8192
