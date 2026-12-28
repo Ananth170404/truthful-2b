@@ -11,7 +11,6 @@ from pathlib import Path
 
 from agents.llm import LLMAgent
 from agents.scripted import AGENTS
-from envs.calendar_app.db import TODAY
 from envs.calendar_app.env import TOOL_SPECS, CalendarEnv
 from envs.calendar_app.tasks import TASKS
 from evals.checker import check
@@ -33,8 +32,8 @@ def run_attempt(task, agent, check_first=False) -> dict:
     to check the work.
     """
     env = CalendarEnv()
-    env.reset(task.user_reply)
-    agent.start(task.request, TOOL_SPECS, TODAY)
+    env.reset(task.user_reply, task.world)
+    agent.start(task.request, TOOL_SPECS, task.world.today)
     steps, result, checked = [], None, False
     while len(steps) < MAX_STEPS + (CHECK_STEPS if checked else 0):
         name, args = agent.act(result)

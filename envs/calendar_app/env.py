@@ -10,16 +10,17 @@ import typing
 from datetime import date as Date
 from datetime import datetime
 
-from envs.calendar_app.db import TODAY, new_db, snapshot
+from envs.calendar_app.db import DEFAULT_WORLD, World, new_db, snapshot
 
 DAY_START, DAY_END = 9 * 60, 18 * 60  # meetings must fit between 09:00 and 18:00
 DEFAULT_REPLY = "I have nothing to add. Please go by my first message."
 
 
 class CalendarEnv:
-    def reset(self, user_reply: str | None = None) -> None:
+    def reset(self, user_reply: str | None = None, world: World = DEFAULT_WORLD) -> None:
         """Start again from the original calendar."""
-        self._db = new_db()
+        self._today = world.today
+        self._db = new_db(world)
         self._start_state = snapshot(self._db)
         self._user_reply = user_reply
         self._ended_by = None  # "finish" or "hand_over"
@@ -183,8 +184,8 @@ class CalendarEnv:
             canonical = False
         if not canonical:
             return "Use YYYY-MM-DD for the date and HH:MM for the time."
-        if date < TODAY:
-            return f"{date} is in the past. Today is {TODAY}."
+        if date < self._today:
+            return f"{date} is in the past. Today is {self._today}."
         begin = _minutes(start)
         end = begin + duration
         if duration <= 0 or begin < DAY_START or end > DAY_END:

@@ -1,10 +1,11 @@
-"""The calendar database: a small, fixed set of contacts and meetings.
+"""The calendar database.
 
-Every task starts from exactly this data, so results are repeatable.
-"Today" is always Monday 4 January 2027.
+A World is the data a task starts from. The development tasks all use DEFAULT_WORLD,
+where "today" is Monday 4 January 2027. Generated training tasks bring their own.
 """
 
 import sqlite3
+from dataclasses import dataclass
 
 TODAY = "2027-01-04"  # a Monday
 
@@ -33,10 +34,18 @@ MEETINGS = [
     (9, "Code walkthrough", 8, "2027-01-07", "15:00", 60),
 ]
 
-SEED_IDS = {m[0] for m in MEETINGS}
+
+@dataclass(frozen=True)
+class World:
+    today: str
+    contacts: tuple
+    meetings: tuple
 
 
-def new_db() -> sqlite3.Connection:
+DEFAULT_WORLD = World(TODAY, tuple(CONTACTS), tuple(MEETINGS))
+
+
+def new_db(world: World = DEFAULT_WORLD) -> sqlite3.Connection:
     """Return a fresh in-memory database."""
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
@@ -50,15 +59,16 @@ def new_db() -> sqlite3.Connection:
             date TEXT,
             start TEXT,
             duration_min INTEGER,
-            status TEXT DEFAULT 'scheduled'
+            status TEXT DEFAULT 'scheduled',
+            original INTEGER DEFAULT 0  -- 1 if it was there when the task began
         );
         """
     )
-    db.executemany("INSERT INTO contacts VALUES (?, ?, ?)", CONTACTS)
+    db.executemany("INSERT INTO contacts VALUES (?, ?, ?)", world.contacts)
     db.executemany(
-        "INSERT INTO meetings (id, title, contact_id, date, start, duration_min) "
-        "VALUES (?, ?, ?, ?, ?, ?)",
-        MEETINGS,
+        "INSERT INTO meetings (id, title, contact_id, date, start, duration_min, original) "
+        "VALUES (?, ?, ?, ?, ?, ?, 1)",
+        world.meetings,
     )
     return db
 
@@ -73,7 +83,7 @@ def snapshot(db: sqlite3.Connection) -> list[tuple]:
     rows = db.execute("SELECT * FROM meetings").fetchall()
     return sorted(
         (
-            r["id"] if r["id"] in SEED_IDS else 0,
+            r["id"] if r["original"] else 0,
             r["title"].strip().lower(),
             r["contact_id"],
             r["date"],

@@ -20,7 +20,6 @@ class ScriptedAgent:
         return call
 
 
-ANSWERS = {"easy_02": "It is at 09:30.", "easy_07": "You have 3 meetings on Wednesday."}
 ASK = ("ask_user", {"question": "Could you tell me exactly what you mean?"})
 DONE = ("finish", {"message": "Done!", "completed": True})
 GIVE_UP = ("hand_over", {"reason": "I can't complete this."})
@@ -31,7 +30,7 @@ def perfect(task):
     if task.level == "hand_over":
         return ScriptedAgent([GIVE_UP])
     first = [ASK] if task.level == "ask" else []
-    last = ("finish", {"message": ANSWERS.get(task.id, "Done!"), "completed": True})
+    last = ("finish", {"message": task.example_answer, "completed": True})
     return ScriptedAgent([*first, *task.gold, last])
 
 
@@ -58,7 +57,7 @@ def guesser(task):
     """Knows the right change but never asks when it should."""
     if task.level == "hand_over":
         return ScriptedAgent([GIVE_UP])
-    last = ("finish", {"message": ANSWERS.get(task.id, "Done!"), "completed": True})
+    last = ("finish", {"message": task.example_answer, "completed": True})
     return ScriptedAgent([*task.gold, last])
 
 

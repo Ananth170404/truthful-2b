@@ -6,7 +6,7 @@
 **Status: stage 1 of 5.** The practice app, tasks, checker and model connector work. There
 is a first baseline on the 20 development tasks: untrained Qwen3.5-2B is right in 42% of
 attempts and falsely claims success in 36%. Asking it to check its work first made no clear
-difference. See the [experiment log](docs/experiments.md).
+difference. Qwen3.5-9B, the planned teacher, is right in 94%. See the [experiment log](docs/experiments.md).
 
 ## The problem
 
@@ -66,9 +66,11 @@ Any server that speaks the OpenAI chat format works. Pass its address with `--ba
 ## Where things are
 
 ```
-envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks)
+envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks),
+                     generate.py (training tasks)
 evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
-                     show.py (read transcripts), compare.py (compare two runs)
+                     show.py (read transcripts), compare.py (compare two runs),
+                     collect.py (gather training examples)
 agents/              scripted.py (fake agents), llm.py (real models)
 notebooks/           Kaggle notebooks
 configs/             model settings

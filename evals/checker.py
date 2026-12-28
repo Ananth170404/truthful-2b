@@ -31,7 +31,7 @@ RIGHT = {SUCCESS, CORRECT_HANDOVER}
 def goal_state(task) -> list[tuple]:
     """Replay the correct changes on a fresh calendar."""
     env = CalendarEnv()
-    env.reset()
+    env.reset(world=task.world)
     for name, args in task.gold:
         result = env._call(name, args)
         if "error" in result:

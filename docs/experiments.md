@@ -15,6 +15,29 @@ Next:
 
 ---
 
+### 005: is the 9B good enough to teach? (2026-12-28)
+
+**Question:** is Qwen3.5-9B clearly better than the 2B on the same tasks?
+
+**Setup:** Qwen3.5-9B, 8-bit, through Ollama on a Kaggle T4 (`truthful-teacher-9b`),
+temperature 0.7, thinking off, 20 tasks, 8 attempts each, no check-first step.
+
+| | 2B (run 004) | 9B |
+|---|---|---|
+| Right | 42% (28% to 58%) | 94% (88% to 99%) |
+| False success | 36% | 4% |
+| Correct handovers | 6/24 | 24/24 |
+
+**What we learned:** the 9B is a good teacher for these tasks. The tasks are solvable with
+these tools and this prompt, so the 2B's failures are the model's, not the test's.
+
+**Limits:** the tasks are nearly solved by the 9B, so they can't measure anything better
+than it. A harder, locked test set is still needed.
+
+**Next:** let the 9B solve 600 generated tasks, and keep only the solutions the checker accepts.
+
+---
+
 ### 004: does "check before you finish" solve it? (2026-12-28)
 
 **Question:** can a free fix, telling the model to check its work, remove false success?

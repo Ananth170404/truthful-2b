@@ -10,6 +10,7 @@ checkpoints/
 
 # full transcripts are large; summaries are kept
 results/*.jsonl
+data/
 
 __pycache__/
 *.egg-info/

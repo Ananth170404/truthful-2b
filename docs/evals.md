@@ -60,3 +60,6 @@ result, the interval collapses to one point. That does not mean the score is cer
    `finish`, the attempt is `no_finish`, not `false_success`. The false success rate can
    therefore be too low.
 7. **Any plain text containing a question mark is treated as a question to the user.**
+8. **Training and development tasks use the same app and similar kinds of request.** After
+   training, the 20 development tasks show whether training worked, not whether the skill
+   carries over. Only the locked test set, in an app never trained on, can show that.

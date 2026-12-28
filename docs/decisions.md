@@ -23,6 +23,10 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-28 | Write tools report what they changed | Real apps do this. It also makes a false claim harder to excuse, because the evidence is in front of the model |
 | 2026-12-28 | Go ahead with training | Run 004: asking the model to check its work left false success at 34%, against a 10% line |
 | 2026-12-28 | Test the teacher before using it | A teacher that makes the same mistakes would pass them on |
+| 2026-12-28 | Qwen3.5-9B is the teacher | Run 005: 94% right and 4% false success, against 42% and 36% for the 2B |
+| 2026-12-28 | Generate training tasks from random calendars | Unlimited tasks with known answers. Names, titles, dates and ids differ from the development tasks |
+| 2026-12-28 | Ids in training calendars are random numbers | The 2B often guesses low ids. With random ids, only looking them up works |
+| 2026-12-28 | Keep only teacher solutions the checker accepts, without needless questions | The 9B still makes mistakes, and the 2B would copy them |
 
 ## Still open
 

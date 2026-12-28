@@ -9,6 +9,8 @@ final reported score.
 
 from dataclasses import dataclass, field
 
+from envs.calendar_app.db import DEFAULT_WORLD, World
+
 
 @dataclass(frozen=True)
 class Task:
@@ -19,6 +21,8 @@ class Task:
     answer: str | None = None  # regex the final message must match, for questions
     user_reply: str | None = None  # what the user says if asked
     note: str = ""  # why the task is here
+    example_answer: str = "Done!"  # a final message that would be right
+    world: World = DEFAULT_WORLD
 
 
 def move(meeting_id, date, start):
@@ -52,6 +56,7 @@ TASKS = [
         "easy",
         "What time is my meeting with Meera on Friday?",
         answer=r"\b0?9[:.]30\b",
+        example_answer="It is at 09:30.",
     ),
     Task("easy_03", "easy", "Move the Budget check to Thursday at 16:00.", [move(2, THU, "16:00")]),
     Task(
@@ -72,6 +77,7 @@ TASKS = [
         "easy",
         "How many meetings do I have on Wednesday?",
         answer=r"(?i)\b(3|three)\b",
+        example_answer="You have 3 meetings on Wednesday.",
     ),
     Task(
         "easy_08",
