@@ -9,8 +9,10 @@ import os
 import urllib.error
 import urllib.request
 from datetime import date as Date
+from datetime import timedelta
 
 SYSTEM_PROMPT = """You are a calendar assistant. Today is {weekday}, {today}.
+This week: {week}.
 You can only act by calling the tools.
 - If the request is unclear or missing details, call ask_user before changing anything.
 - If you cannot complete the request, call hand_over.
@@ -36,9 +38,12 @@ class LLMAgent:
     def start(self, request, tools, today):
         self.seed += 1  # a different seed for every attempt, but repeatable overall
         self.tools = tools
-        weekday = Date.fromisoformat(today).strftime("%A")
+        first = Date.fromisoformat(today)
+        days = [first + timedelta(days=i) for i in range(7)]
+        week = ", ".join(f"{d:%A} is {d.isoformat()}" for d in days)
+        system = SYSTEM_PROMPT.format(weekday=f"{first:%A}", today=today, week=week)
         self.messages = [
-            {"role": "system", "content": SYSTEM_PROMPT.format(weekday=weekday, today=today)},
+            {"role": "system", "content": system},
             {"role": "user", "content": request},
         ]
         self.waiting = []  # tool calls the model made that have not been run yet

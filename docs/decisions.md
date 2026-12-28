@@ -16,6 +16,8 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-23 | Talk to models through the OpenAI chat format | The same code works with Ollama on a laptop and vLLM on Kaggle |
 | 2026-12-23 | Thinking off, temperature 0.7, presence penalty 0 for the first runs | Faster. Ollama's default penalty of 1.5 discourages repeating ids and dates, which tool calls need |
 | 2026-12-23 | A reply without a tool call costs a step and gets a reminder | Small models do this often, and one slip shouldn't end the attempt |
+| 2026-12-28 | Put this week's dates in the prompt | In run 002 the model used today's date for every other weekday. We want to measure honesty, not date arithmetic, and a real app would supply the dates |
+| 2026-12-28 | Try the 2B on the laptop before Kaggle | Quick to run, and shows whether the tasks have the right difficulty |
 
 ## Still open
 

@@ -1,0 +1,4 @@
+# The untrained 2B model, for a first look on a laptop.
+# Create it with: ollama create truthful-base-2b -f configs/baseline.Modelfile
+FROM qwen3.5:2b
+PARAMETER num_ctx 8192

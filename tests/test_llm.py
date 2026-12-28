@@ -71,6 +71,7 @@ def test_normal_conversation(fake_server):
     assert record["max_prompt_tokens"] == 100
     first, last = requests[0], requests[-1]
     assert "Monday, 2027-01-04" in first["messages"][0]["content"]
+    assert "Friday is 2027-01-08" in first["messages"][0]["content"]
     assert first["messages"][1]["content"] == "Cancel my meeting with Ananya."
     assert len(first["tools"]) == 8
     roles = [m["role"] for m in last["messages"]]
