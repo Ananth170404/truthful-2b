@@ -6,7 +6,8 @@ distillation, reinforcement learning, or both? Does the gain survive 4-bit compr
 ## Stage 1: measure (now)
 
 - [x] Calendar app, 20 development tasks, checker, tests
-- [ ] Connect Qwen3.5-0.8B on the laptop to check that everything runs
+- [x] Connector for real models, tested with a fake server
+- [ ] Run Qwen3.5-0.8B on the laptop to check that everything runs
 - [ ] Baseline: Qwen3.5-2B on Kaggle, 8 attempts per task
 - [ ] Same baseline with a forced "check before you say done" step
 - [ ] Locked test set of about 100 new tasks, in an app never used for training

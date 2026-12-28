@@ -3,8 +3,8 @@
 > A small AI agent that finishes a task correctly or says it can't,
 > instead of claiming "Done!" when it is wrong.
 
-**Status: stage 1 of 5.** The practice app, tasks and checker work. No language model
-has been tested yet, so there are no model results to report.
+**Status: stage 1 of 5.** The practice app, tasks, checker and model connector work. There
+are no model results to report yet.
 
 ## The problem
 
@@ -47,12 +47,28 @@ python -m evals.run_eval --agent careless   # score one fake agent
 
 Each run saves full transcripts and a summary in `results/`.
 
+### With a real model
+
+Install [Ollama](https://ollama.com), then:
+
+```bash
+ollama pull qwen3.5:0.8b
+ollama create truthful-debug -f configs/debug.Modelfile
+
+python -m evals.run_eval --agent llm --model truthful-debug
+python -m evals.show results/truthful-debug.jsonl --outcome false_success
+```
+
+Any server that speaks the OpenAI chat format works. Pass its address with `--base-url`.
+
 ## Where things are
 
 ```
 envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks)
-evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py
-agents/              scripted.py (fake agents)
+evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
+                     show.py (read transcripts)
+agents/              scripted.py (fake agents), llm.py (real models)
+configs/             model settings
 tests/               tests for the tools and the checker
 docs/                plan, decisions, experiments, how the evals work
 ```

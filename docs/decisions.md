@@ -13,6 +13,9 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-23 | Every task starts from the same fixed calendar and date | Results can be repeated exactly |
 | 2026-12-23 | The 20 tasks are for development only | They will be looked at often, so a separate locked set is needed for the final score |
 | 2026-12-23 | Project name: truthful-2b | States the goal and the model size, and works for both the repo and the Hugging Face model |
+| 2026-12-23 | Talk to models through the OpenAI chat format | The same code works with Ollama on a laptop and vLLM on Kaggle |
+| 2026-12-23 | Thinking off, temperature 0.7, presence penalty 0 for the first runs | Faster. Ollama's default penalty of 1.5 discourages repeating ids and dates, which tool calls need |
+| 2026-12-23 | A reply without a tool call costs a step and gets a reminder | Small models do this often, and one slip shouldn't end the attempt |
 
 ## Still open
 
