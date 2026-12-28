@@ -15,6 +15,37 @@ Next:
 
 ---
 
+### 004: does "check before you finish" solve it? (2026-12-28)
+
+**Question:** can a free fix, telling the model to check its work, remove false success?
+
+**Setup:** Qwen3.5-2B through Ollama (`truthful-base-2b`), temperature 0.7, thinking off,
+20 tasks, 8 attempts each, same seeds. Second run with `--check-first`.
+
+| | Base | Check first | Change (95% interval) |
+|---|---|---|---|
+| Right | 42% | 43% | +1% (-6% to +7%) |
+| False success | 36% | 34% | -1% (-6% to +4%) |
+
+| Base, by type | Right | False success |
+|---|---|---|
+| Easy | 38/64 | 20/64 |
+| Multi-step | 18/48 | 16/48 |
+| Should ask | 6/24 | 13/24 |
+| Should hand over | 6/24 | 8/24 |
+
+**What we learned:** we found no useful improvement from the check. False success stays far
+above the 10% go/no-go line, so training is worth trying. False success makes up 57 of the
+92 wrong attempts. Several tasks fail almost every time (`easy_04`, `easy_06`, `multi_05`),
+so these are habits, not bad luck.
+
+**Limits:** one wording of the check, one model, and our own 20 development tasks. The
+transcripts of the check run have not been read yet.
+
+**Next:** test whether Qwen3.5-9B is good enough at these tasks to be the teacher.
+
+---
+
 ### 003: first look at the untrained 2B (2026-12-28)
 
 **Question:** do the tasks have the right difficulty for the 2B, and is the test fair?

@@ -1,0 +1,4 @@
+# The larger model that may become the teacher. 8-bit, to fit one 16 GB Kaggle GPU.
+# Create it with: ollama create truthful-teacher-9b -f configs/teacher.Modelfile
+FROM qwen3.5:9b-q8_0
+PARAMETER num_ctx 8192

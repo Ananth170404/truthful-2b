@@ -9,12 +9,16 @@ distillation, reinforcement learning, or both? Does the gain survive 4-bit compr
 - [x] Connector for real models, tested with a fake server
 - [x] Run Qwen3.5-0.8B on the laptop to check that everything runs
 - [x] First look at Qwen3.5-2B on the laptop, 1 attempt per task
-- [ ] Baseline: Qwen3.5-2B, 8 attempts per task (laptop first, then full precision on Kaggle)
-- [ ] Same baseline with a forced "check before you say done" step
+- [x] Baseline: Qwen3.5-2B, 8 attempts per task, on the laptop
+- [ ] Repeat the baseline at full precision on Kaggle, just before training
+- [x] Same baseline with a forced "check before you say done" step
+- [ ] Teacher check: is Qwen3.5-9B clearly better on the same tasks?
 - [ ] Locked test set of about 100 new tasks, in an app never used for training
 - [ ] Get tau2-bench and the BFCL multi-turn section running
 
-**Go or stop:** if the "check first" step removes most false successes, training isn't
+**Result: go** (run 004). The check made no clear difference.
+
+**Go or stop rule:** if the "check first" step removes most false successes, training isn't
 justified and the project changes direction.
 
 ## Stage 2: fine-tune

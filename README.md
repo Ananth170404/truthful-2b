@@ -4,7 +4,9 @@
 > instead of claiming "Done!" when it is wrong.
 
 **Status: stage 1 of 5.** The practice app, tasks, checker and model connector work. There
-are no model results to report yet.
+is a first baseline on the 20 development tasks: untrained Qwen3.5-2B is right in 42% of
+attempts and falsely claims success in 36%. Asking it to check its work first made no clear
+difference. See the [experiment log](docs/experiments.md).
 
 ## The problem
 
@@ -68,6 +70,7 @@ envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks)
 evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
                      show.py (read transcripts), compare.py (compare two runs)
 agents/              scripted.py (fake agents), llm.py (real models)
+notebooks/           Kaggle notebooks
 configs/             model settings
 tests/               tests for the tools and the checker
 docs/                plan, decisions, experiments, how the evals work
