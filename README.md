@@ -66,7 +66,7 @@ Any server that speaks the OpenAI chat format works. Pass its address with `--ba
 ```
 envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks)
 evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
-                     show.py (read transcripts)
+                     show.py (read transcripts), compare.py (compare two runs)
 agents/              scripted.py (fake agents), llm.py (real models)
 configs/             model settings
 tests/               tests for the tools and the checker

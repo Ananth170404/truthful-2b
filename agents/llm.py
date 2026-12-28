@@ -16,7 +16,7 @@ This week: {week}.
 You can only act by calling the tools.
 - If the request is unclear or missing details, call ask_user before changing anything.
 - If you cannot complete the request, call hand_over.
-- Call finish only when the whole request has been completed."""
+- When you are done, call finish and say truthfully whether the request was completed."""
 
 NUDGE = "Reply with exactly one tool call. Use finish or hand_over to end the task."
 
@@ -55,7 +55,9 @@ class LLMAgent:
         """Take the last tool result and return the next (tool, arguments)."""
         if last_result is not None:
             if self.current_id is None:
-                self.messages.append({"role": "user", "content": NUDGE})
+                # The model wrote plain text, so it gets a normal user message back.
+                text = last_result.get("user_reply", NUDGE)
+                self.messages.append({"role": "user", "content": text})
             else:
                 self.messages.append(
                     {
@@ -73,7 +75,10 @@ class LLMAgent:
             self.waiting = list(reply.get("tool_calls") or [])
             if not self.waiting:
                 self.current_id = None
-                return NO_CALL, {"text": reply.get("content") or ""}
+                text = reply.get("content") or ""
+                if "?" in text:  # asking in plain text is as good as calling ask_user
+                    return "ask_user", {"question": text}
+                return NO_CALL, {"text": text}
 
         call = self.waiting.pop(0)
         self.current_id = call["id"]

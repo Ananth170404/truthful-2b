@@ -24,7 +24,7 @@ def main():
         print(f"User: {r['request']}")
         for step in r["steps"]:
             print(f"  -> {step['tool']} {json.dumps(step['args'], ensure_ascii=True)}")
-            print(f"     {json.dumps(step['result'], ensure_ascii=True)[:300]}")
+            print(f"     {json.dumps(step['result'], ensure_ascii=True)[:1000]}")
 
 
 if __name__ == "__main__":

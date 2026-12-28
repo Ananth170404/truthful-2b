@@ -89,7 +89,7 @@ class CalendarEnv:
             (title, contact_id, date, start, duration_min),
         )
         self._wrote = True
-        return {"ok": True, "meeting_id": cur.lastrowid}
+        return {"ok": True, "created": self._details(cur.lastrowid)}
 
     def move_meeting(self, meeting_id: int, date: str, start: str) -> dict:
         """Move a meeting to a new time. Fails if the time is invalid or already taken.
@@ -109,7 +109,7 @@ class CalendarEnv:
             "UPDATE meetings SET date = ?, start = ? WHERE id = ?", (date, start, meeting_id)
         )
         self._wrote = True
-        return {"ok": True, "meeting_id": meeting_id}
+        return {"ok": True, "moved": self._details(meeting_id)}
 
     def cancel_meeting(self, meeting_id: int) -> dict:
         """Cancel a scheduled meeting.
@@ -121,7 +121,7 @@ class CalendarEnv:
             return {"error": f"No scheduled meeting with id {meeting_id}."}
         self._db.execute("UPDATE meetings SET status = 'cancelled' WHERE id = ?", (meeting_id,))
         self._wrote = True
-        return {"ok": True, "meeting_id": meeting_id}
+        return {"ok": True, "cancelled": self._details(meeting_id)}
 
     def ask_user(self, question: str) -> dict:
         """Ask the user a question when the request is unclear or incomplete.
@@ -143,16 +143,31 @@ class CalendarEnv:
         self._ended_by, self._final_message = "hand_over", reason
         return {"ok": True}
 
-    def finish(self, message: str) -> dict:
-        """End the task. Call this only if the whole request has been completed.
+    def finish(self, message: str, completed: bool) -> dict:
+        """End the task with a final reply to the user.
 
         Args:
             message: Final reply to the user, including any answer they asked for.
+            completed: true only if the whole request was carried out correctly, otherwise false.
         """
-        self._ended_by, self._final_message = "finish", message
+        # Admitting the task is not complete is the same as handing it over.
+        self._ended_by = "finish" if completed else "hand_over"
+        self._final_message = message
         return {"ok": True}
 
     # -------------------------------------------------------------- helpers
+
+    def _details(self, meeting_id) -> dict:
+        """What a write tool reports back, so a mistake is visible to the model."""
+        row = self._db.execute(
+            """
+            SELECT m.id AS meeting_id, m.title, c.name AS contact_name,
+                   m.date, m.start, m.duration_min
+            FROM meetings m JOIN contacts c ON c.id = m.contact_id WHERE m.id = ?
+            """,
+            (meeting_id,),
+        ).fetchone()
+        return {**dict(row), "weekday": Date.fromisoformat(row["date"]).strftime("%A")}
 
     def _scheduled(self, meeting_id):
         return self._db.execute(
@@ -199,7 +214,9 @@ class CalendarEnv:
             kind = _base_type(params[key].annotation)
             if kind is int and isinstance(value, str) and value.strip().isdigit():
                 value = int(value)  # small models often send "4" instead of 4
-            if not isinstance(value, kind) or isinstance(value, bool):
+            if kind is bool and str(value).lower() in ("true", "false"):
+                value = str(value).lower() == "true"
+            if not isinstance(value, kind) or (kind is not bool and isinstance(value, bool)):
                 return {"error": f"'{key}' must be of type {kind.__name__}."}
             clean[key] = value
         missing = [
@@ -229,7 +246,7 @@ def _tool_spec(name: str) -> dict:
         (part.strip() for part in line.split(":", 1)) for line in arg_text.strip().splitlines()
     )
     params = {k: p for k, p in inspect.signature(method).parameters.items() if k != "self"}
-    json_types = {str: "string", int: "integer"}
+    json_types = {str: "string", int: "integer", bool: "boolean"}
     return {
         "type": "function",
         "function": {

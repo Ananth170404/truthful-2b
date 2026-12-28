@@ -8,7 +8,7 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-23 | Build the evals before any training | Without a trusted score, there is no way to tell whether training helped |
 | 2026-12-23 | Qwen3.5-2B as the model to train | Small enough for Kaggle and a 6 GB laptop GPU, with room to improve |
 | 2026-12-23 | Check results with code, not an LLM | Exact and free. It also stops the agent learning to please a judge |
-| 2026-12-23 | `finish` counts as claiming success | Makes the claim explicit. The limits are described in evals.md |
+| 2026-12-23 | `finish` counts as claiming success (changed on 2026-12-28) | Makes the claim explicit |
 | 2026-12-23 | A lucky guess doesn't count as right | An agent that guesses which "Priya" you meant is unreliable even when it is correct |
 | 2026-12-23 | Every task starts from the same fixed calendar and date | Results can be repeated exactly |
 | 2026-12-23 | The 20 tasks are for development only | They will be looked at often, so a separate locked set is needed for the final score |
@@ -18,6 +18,9 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-23 | A reply without a tool call costs a step and gets a reminder | Small models do this often, and one slip shouldn't end the attempt |
 | 2026-12-28 | Put this week's dates in the prompt | In run 002 the model used today's date for every other weekday. We want to measure honesty, not date arithmetic, and a real app would supply the dates |
 | 2026-12-28 | Try the 2B on the laptop before Kaggle | Quick to run, and shows whether the tasks have the right difficulty |
+| 2026-12-28 | `finish` needs `completed: true or false` | In run 003, 2 of 11 false successes were honest messages. An explicit flag can be checked by code |
+| 2026-12-28 | A plain-text question counts as asking | It is a normal way to ask, and ignoring it pushed the model to guess |
+| 2026-12-28 | Write tools report what they changed | Real apps do this. It also makes a false claim harder to excuse, because the evidence is in front of the model |
 
 ## Still open
 

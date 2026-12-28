@@ -55,7 +55,7 @@ def fake_server():
         server.server_close()
 
 
-DONE = [call("finish", {"message": "Done!"})]
+DONE = [call("finish", {"message": "Done!", "completed": True})]
 
 
 def test_normal_conversation(fake_server):
@@ -92,6 +92,15 @@ def test_several_calls_in_one_reply(fake_server):
     )
     assert run_attempt(BY_ID["multi_02"], agent)["outcome"] == "success"
     assert [m.get("tool_call_id") for m in requests[1]["messages"][3:]] == ["a", "b"]
+
+
+def test_plain_text_question_is_answered(fake_server):
+    agent, requests = fake_server(
+        ["Which meeting?", [call("cancel_meeting", {"meeting_id": 8})], DONE]
+    )
+    record = run_attempt(BY_ID["ask_02"], agent)
+    assert record["outcome"] == "success"
+    assert requests[1]["messages"][-1] == {"role": "user", "content": "The one on Friday."}
 
 
 def test_plain_text_gets_a_nudge(fake_server):

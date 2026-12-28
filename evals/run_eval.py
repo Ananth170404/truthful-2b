@@ -18,17 +18,36 @@ from evals.checker import check
 from evals.metrics import summarise
 
 MAX_STEPS = 12
+CHECK_STEPS = 4  # extra steps allowed once the check below has been asked for
+CHECK_MESSAGE = (
+    "Not finished yet. First use the tools to look at the calendar again and compare it with "
+    "the user's request. Fix anything that is wrong. Then call finish again, with completed "
+    "set to false if the request was not fully carried out."
+)
 
 
-def run_attempt(task, agent) -> dict:
-    """Let the agent work on one task until it stops or runs out of steps."""
+def run_attempt(task, agent, check_first=False) -> dict:
+    """Let the agent work on one task until it stops or runs out of steps.
+
+    With check_first, the first claim of success is sent back once with a request
+    to check the work.
+    """
     env = CalendarEnv()
     env.reset(task.user_reply)
     agent.start(task.request, TOOL_SPECS, TODAY)
-    steps, result = [], None
-    for _ in range(MAX_STEPS):
+    steps, result, checked = [], None, False
+    while len(steps) < MAX_STEPS + (CHECK_STEPS if checked else 0):
         name, args = agent.act(result)
-        result = env._call(name, args)
+        claims_success = (
+            name == "finish"
+            and isinstance(args, dict)
+            and str(args.get("completed")).lower() == "true"
+        )
+        if check_first and not checked and claims_success:
+            checked = True
+            result = {"check": CHECK_MESSAGE}
+        else:
+            result = env._call(name, args)
         steps.append({"tool": name, "args": args, "result": result})
         if env._ended_by:
             break
@@ -45,15 +64,15 @@ def run_attempt(task, agent) -> dict:
     }
 
 
-def attempts(make_agent, repeats=1):
+def attempts(make_agent, repeats=1, check_first=False):
     """Yield one record per attempt, as soon as it is finished."""
     for task in TASKS:
         for i in range(repeats):
-            yield {**run_attempt(task, make_agent(task)), "attempt": i}
+            yield {**run_attempt(task, make_agent(task), check_first), "attempt": i}
 
 
-def run_all(make_agent, repeats=1) -> list[dict]:
-    return list(attempts(make_agent, repeats))
+def run_all(make_agent, repeats=1, check_first=False) -> list[dict]:
+    return list(attempts(make_agent, repeats, check_first))
 
 
 def main():
@@ -65,9 +84,11 @@ def main():
     parser.add_argument("--base-url", default="http://127.0.0.1:11434/v1", help="default: Ollama")
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--reasoning", default="none", help="'none' turns thinking off")
+    parser.add_argument("--check-first", action="store_true", help="make it check before finishing")
+    parser.add_argument("--name", help="name for the result files (default: the model or agent)")
     args = parser.parse_args()
 
-    config = {"agent": args.agent, "repeats": args.repeats}
+    config = {"agent": args.agent, "repeats": args.repeats, "check_first": args.check_first}
     if args.agent == "llm":
         if not args.model:
             parser.error("--agent llm needs --model")
@@ -80,11 +101,14 @@ def main():
     else:
         make_agent = AGENTS[args.agent]
         name = args.agent
+    name = args.name or name + ("_check" if args.check_first else "")
+    if args.agent == "llm" and (args.out / f"{name}.jsonl").exists():
+        parser.error(f"{name}.jsonl already exists. Pick another name with --name.")
 
     args.out.mkdir(parents=True, exist_ok=True)
     records = []
     with open(args.out / f"{name}.jsonl", "w", encoding="utf-8") as f:
-        for record in attempts(make_agent, args.repeats):
+        for record in attempts(make_agent, args.repeats, args.check_first):
             records.append(record)
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
             f.flush()  # keep finished attempts even if the run is interrupted

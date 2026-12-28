@@ -87,7 +87,14 @@ def test_numbers_sent_as_text_are_accepted(env):
 
 def test_reset_restores_everything(env):
     env.cancel_meeting(1)
-    env.finish("Done!")
+    env.finish("Done!", True)
     env.reset()
     assert snapshot(env._db) == env._start_state
     assert env._ended_by is None
+
+
+def test_changes_report_what_was_changed(env):
+    assert env.cancel_meeting(1)["cancelled"]["contact_name"] == "Priya Sharma"
+    assert env.move_meeting(2, "2027-01-08", "11:00")["moved"]["weekday"] == "Friday"
+    made = env.create_meeting("Chat", 3, "2027-01-08", "12:00")["created"]
+    assert made["contact_name"] == "Rahul Verma"
