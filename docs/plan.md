@@ -25,9 +25,10 @@ justified and the project changes direction.
 
 - [x] Generator for training tasks (random calendars, known right answers)
 - [x] Collect the 9B's correct solutions to 600 generated tasks (472 usable)
-- [ ] Repeat the 2B baseline with the fixed simulated user
+- [x] Repeat the 2B baseline with the fixed simulated user
 - [ ] Clean AReaL-tau2-data and remove overlap with the tests
 - [ ] Add examples of asking and handing over
+- [x] Training code, tested on the CPU with a tiny random Qwen3.5
 - [ ] LoRA and QLoRA on the same data; keep the better one
 
 ## Stage 3: compare training methods

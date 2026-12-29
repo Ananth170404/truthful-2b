@@ -3,11 +3,16 @@
 > A small AI agent that finishes a task correctly or says it can't,
 > instead of claiming "Done!" when it is wrong.
 
-**Status: stage 1 of 5.** The practice app, tasks, checker and model connector work. There
-is a first baseline on the 20 development tasks: untrained Qwen3.5-2B is right in 42% of
-attempts and falsely claims success in 36%. Asking it to check its work first made no clear
-difference. Qwen3.5-9B, the planned teacher, is right in 94%.
-These runs will be repeated, because a flaw in the simulated user was fixed since. See the [experiment log](docs/experiments.md).
+**Status: stage 2 of 5.** The first training run is being prepared. Before training, on the 20
+development tasks:
+
+| | Right | False success |
+|---|---|---|
+| Qwen3.5-2B, untrained (the student) | 45% | 39% |
+| Qwen3.5-9B (the teacher) | 94% | 4% |
+
+The 9B was measured before a small fix to the simulated user. Asking the 2B to check its own
+work first made no clear difference. Details are in the [experiment log](docs/experiments.md).
 
 ## The problem
 
@@ -72,7 +77,9 @@ envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks),
 evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
                      show.py (read transcripts), compare.py (compare two runs),
                      collect.py (let the teacher solve tasks), clean.py (keep good ones)
-agents/              scripted.py (fake agents), llm.py (real models)
+agents/              scripted.py (fake agents), llm.py (models behind a server),
+                     local.py (models loaded directly, with a trained adapter)
+train/               data.py (tokenizing), sft.py (LoRA and QLoRA)
 notebooks/           Kaggle notebooks
 configs/             model settings
 tests/               tests for the tools and the checker

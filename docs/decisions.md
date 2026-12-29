@@ -29,6 +29,9 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-28 | Keep only teacher solutions the checker accepts, without needless questions | The 9B still makes mistakes, and the 2B would copy them |
 | 2026-12-29 | The simulated user gives its answer once, then says it has nothing to add | Repeating the answer trapped models that had already finished |
 | 2026-12-29 | Clean the teacher's solutions, then replay them | Removes chatter without risking a wrong example, because the checker has the last word |
+| 2026-12-29 | Train with Unsloth and our own tokenizing | Unsloth runs Qwen3.5 on free GPUs. Our own code makes sure only the assistant's turns are learned, and it can be tested without a GPU |
+| 2026-12-29 | Still compare QLoRA, although Unsloth advises against it for Qwen3.5 | It is a cheap experiment, and our own result is better evidence than a general warning |
+| 2026-12-29 | Test the base model and both adapters in the same notebook, in 16-bit | Same code, precision and settings, so only the training differs |
 
 ## Still open
 

@@ -15,6 +15,24 @@ Next:
 
 ---
 
+### 007: corrected baseline for the 2B (2026-12-29)
+
+**Question:** what does the untrained 2B score now that the simulated user is fixed?
+
+**Setup:** as run 004 (base), with the fixed user. 20 tasks, 8 attempts each.
+
+**Result:** right 45% (95% interval 29% to 60%), false success 39%.
+61 successes, 11 correct handovers, 11 unneeded handovers, 63 false successes,
+2 unsafe handovers, 12 no finish.
+
+**What we learned:** `no_finish` fell from 25 to 12, so the old user was indeed getting in the
+way. False success did not go down: when attempts no longer get stuck, some end in a false
+claim instead. This replaces run 004 as the laptop baseline.
+
+**Next:** LoRA against QLoRA, with a new baseline measured in the same notebook.
+
+---
+
 ### 006: collecting the teacher's solutions (2026-12-29)
 
 **Question:** how many good training examples do we get from 600 generated tasks?

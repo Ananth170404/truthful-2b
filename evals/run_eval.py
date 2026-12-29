@@ -76,10 +76,11 @@ def run_all(make_agent, repeats=1, check_first=False) -> list[dict]:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--agent", choices=[*AGENTS, "llm"], required=True)
+    parser.add_argument("--agent", choices=[*AGENTS, "llm", "local"], required=True)
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--out", type=Path, default=Path("results"))
     parser.add_argument("--model", help="model name on the server (needed for --agent llm)")
+    parser.add_argument("--adapter", help="folder with a trained adapter (for --agent local)")
     parser.add_argument("--base-url", default="http://127.0.0.1:11434/v1", help="default: Ollama")
     parser.add_argument("--temperature", type=float, default=0.7)
     parser.add_argument("--reasoning", default="none", help="'none' turns thinking off")
@@ -97,11 +98,20 @@ def main():
         agent = LLMAgent(args.model, args.base_url, args.temperature, args.reasoning)
         make_agent = lambda task: agent  # noqa: E731
         name = re.sub(r"[^\w.-]+", "_", args.model)
+    elif args.agent == "local":
+        from agents.local import LocalAgent, load
+
+        base = args.model or "Qwen/Qwen3.5-2B"
+        config.update(model=base, adapter=args.adapter, temperature=args.temperature)
+        agent = LocalAgent(*load(base, args.adapter), args.temperature)
+        make_agent = lambda task: agent  # noqa: E731
+        name = Path(args.adapter).name if args.adapter else "local"
     else:
         make_agent = AGENTS[args.agent]
         name = args.agent
     name = args.name or name + ("_check" if args.check_first else "")
-    if args.agent == "llm" and (args.out / f"{name}.jsonl").exists():
+    real_model = args.agent in ("llm", "local")
+    if real_model and (args.out / f"{name}.jsonl").exists():
         parser.error(f"{name}.jsonl already exists. Pick another name with --name.")
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -111,7 +121,7 @@ def main():
             records.append(record)
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
             f.flush()  # keep finished attempts even if the run is interrupted
-            if args.agent == "llm":
+            if real_model:
                 print(f"{record['task_id']:<12} {record['outcome']}", flush=True)
 
     summary = {"config": config, **summarise(records)}
@@ -125,7 +135,7 @@ def main():
     for outcome, count in summary["outcomes"].items():
         if count:
             print(f"  {outcome:<18} {count}")
-    if args.agent == "llm":
+    if real_model:
         print(f"Longest prompt: {max(r['max_prompt_tokens'] for r in records)} tokens")
         errors = sum(r["server_errors"] for r in records)
         if errors:
