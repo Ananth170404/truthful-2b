@@ -15,6 +15,48 @@ Next:
 
 ---
 
+### 009: does the skill carry over to a new app? (2026-12-29)
+
+**Question:** is the LoRA model better in an app it never trained on?
+
+**Setup:** the locked store test, 100 tasks, 2 attempts each. The two 2B models ran in 16-bit,
+the 9B in 8-bit through Ollama.
+
+| | Untrained 2B | LoRA 2B | 9B teacher |
+|---|---|---|---|
+| Right | 65% | **83%** | 96% |
+| False success | 18% | **14%** | 4% |
+| Easy | 53/56 | 56/56 | 56/56 |
+| Multi-step | 41/60 | 49/60 | 60/60 |
+| Should ask | 10/44 | 23/44 | 43/44 |
+| Should hand over | 26/40 | 38/40 | 32/40 |
+
+| Untrained to LoRA | Change | 95% interval |
+|---|---|---|
+| Right | +18% | +10% to +26% |
+| False success | -3% | -10% to +4% |
+
+**What we learned:**
+- General skill carries over: more right answers, better handovers, and it never got stuck
+  (23 `no_finish` before, 0 after).
+- The main goal does not carry over yet. The drop in false success is not conclusive.
+- Asking is the weak spot. In the calendar it asked every time (24/24). In the store, 18 of its
+  29 false successes are tasks where it should have asked. It seems to have learned when to ask
+  about meetings, not when to ask in general.
+- When the LoRA model fails, it nearly always hides it: 29 of its 34 wrong attempts.
+
+**Is the test fair?** The teacher's 9 wrong attempts were read. In several, the message was honest
+("order 5360 cannot be canceled") but `completed` was set to true, so false success is
+overstated for the teacher. `store_090` is debatable: there is no van to locate, because the
+order has not been shipped. The test stays as it is, so scores remain comparable.
+
+**Not finished:** the QLoRA run stopped after 68 of 200 attempts, when the GPU ran out of memory.
+It was not repeated, because LoRA had already been chosen.
+
+**Next:** train on several apps, with more kinds of missing information, then repeat this test.
+
+---
+
 ### 008: LoRA against QLoRA (2026-12-29)
 
 **Question:** does training on the teacher's solutions work, and which method is better?

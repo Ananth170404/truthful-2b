@@ -35,6 +35,8 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-29 | Continue with LoRA | Run 008: better at asking, and QLoRA saved almost no memory |
 | 2026-12-29 | The locked test is a different app, an online store | New tools, names and rules, so remembering the calendar doesn't help |
 | 2026-12-29 | Use the store test only at milestones, and never train or tune on it | Looking at it often would slowly turn it into another development set |
+| 2026-12-29 | Train on more apps before distillation and RL | Run 009: the habit of asking did not carry over from one app |
+| 2026-12-29 | Don't train on the retail part of AReaL-tau2-data | It is also about store orders, so it would spoil the locked test |
 
 ## Still open
 

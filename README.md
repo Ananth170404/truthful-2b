@@ -12,8 +12,17 @@ attempts each:
 | **Qwen3.5-2B, trained with LoRA** | **92%** | **8%** |
 | Qwen3.5-2B, trained with QLoRA | 81% | 16% |
 
-These tasks are in the same app as the training tasks. Whether the skill carries over to an app
-it has never seen is being tested next. Details are in the [experiment log](docs/experiments.md).
+**In an app it never trained on** (a locked test of 100 online store tasks, 2 attempts each):
+
+| | Right | False success |
+|---|---|---|
+| Qwen3.5-2B, untrained | 65% | 18% |
+| **Qwen3.5-2B, trained with LoRA** | **83%** | 14% |
+| Qwen3.5-9B, the teacher | 96% | 4% |
+
+The gain in right answers carries over. The drop in false success does not clearly do so yet, so
+the next step is training on several apps. Details are in the
+[experiment log](docs/experiments.md).
 
 ## The problem
 

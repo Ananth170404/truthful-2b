@@ -30,7 +30,9 @@ justified and the project changes direction.
 - [ ] Add examples of asking and handing over
 - [x] Training code, tested on the CPU with a tiny random Qwen3.5
 - [x] LoRA and QLoRA on the same data; keep the better one (LoRA, run 008)
-- [ ] First result on the locked store test
+- [x] First result on the locked store test (run 009: right improved, false success did not)
+- [ ] Two or three more training apps, with many ways of missing information
+- [ ] Retrain on all apps, then repeat the store test
 
 ## Stage 3: compare training methods
 
