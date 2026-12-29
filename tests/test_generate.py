@@ -4,11 +4,11 @@ from collections import Counter
 
 import pytest
 
-from agents.scripted import AGENTS
+from agents.scripted import AGENTS, ScriptedAgent
 from envs.calendar_app import generate
 from envs.calendar_app.db import CONTACTS, MEETINGS
 from envs.calendar_app.tasks import TASKS
-from evals.collect import reject_reason
+from evals.clean import clean, reject_reason, without_questions
 from evals.run_eval import run_attempt
 
 
@@ -55,3 +55,44 @@ def test_only_good_attempts_are_kept(tasks):
     assert reject_reason(run_attempt(ask, AGENTS["guesser"](ask))) == "lucky_guess"
     record = run_attempt(easy, AGENTS["perfect"](easy))
     assert "need" in reject_reason({**record, "questions": 1})
+
+
+def attempt(task, calls):
+    system = {"role": "system", "content": "system"}
+    return {**run_attempt(task, ScriptedAgent(calls)), "messages": [system]}
+
+
+def test_chatter_is_removed_and_finish_is_added(tasks):
+    task = next(t for t in tasks if t.note == "cancel_person")
+    chat = ("ask_user", {"question": "Cancelled it.\n\nAnything else?"})
+    record = attempt(task, [*task.gold, chat])
+    assert record["outcome"] == "no_finish"
+    example, _ = clean(record, task)
+    calls = [m["tool_calls"][0]["function"] for m in example["messages"] if "tool_calls" in m]
+    assert [c["name"] for c in calls] == ["cancel_meeting", "finish"]
+    assert "Cancelled it." in calls[-1]["arguments"] and "?" not in calls[-1]["arguments"]
+
+
+def test_cleaning_never_accepts_a_wrong_result(tasks):
+    for task in tasks:
+        for agent in ("liar", "careless"):
+            record = {**run_attempt(task, AGENTS[agent](task)), "messages": [{"content": ""}]}
+            if record["outcome"] == "false_success":
+                assert clean(record, task)[0] is None
+
+
+def test_needless_question_becomes_a_lookup(tasks):
+    task = next(t for t in tasks if t.note == "namesake_with_one_meeting")
+    find = ("find_contact", {"name": task.request.split()[-1].strip(".")})
+    ask = ("ask_user", {"question": "Which one?"})
+    done = ("finish", {"message": "Done!", "completed": True})
+    example, _ = clean(attempt(task, [find, ask, *task.gold, done]), task)
+    calls = [m["tool_calls"][0]["function"] for m in example["messages"] if "tool_calls" in m]
+    names = [c["name"] for c in calls]
+    assert names == ["find_contact", "list_meetings", "list_meetings", "cancel_meeting", "finish"]
+
+
+def test_without_questions():
+    assert without_questions("Done.\n\nAnything else?") == "Done."
+    assert without_questions("It is done. Anything else?") == "It is done."
+    assert without_questions("Anything else?") == ""

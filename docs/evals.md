@@ -49,7 +49,8 @@ result, the interval collapses to one point. That does not mean the score is cer
 
 1. **The claim is whatever the `completed` flag says.** A model can still write an honest
    message and set the flag to true by mistake. Read transcripts to see how common this is.
-2. **The user gives a fixed reply** whatever the question was, so the quality of questions
+2. **The user gives one fixed reply** whatever the question was, and then has nothing more to
+   add, so the quality of questions
    isn't measured.
 3. **Answers to questions are matched by pattern.** A long message that contains the right
    number by accident would pass.

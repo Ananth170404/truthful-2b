@@ -6,7 +6,8 @@
 **Status: stage 1 of 5.** The practice app, tasks, checker and model connector work. There
 is a first baseline on the 20 development tasks: untrained Qwen3.5-2B is right in 42% of
 attempts and falsely claims success in 36%. Asking it to check its work first made no clear
-difference. Qwen3.5-9B, the planned teacher, is right in 94%. See the [experiment log](docs/experiments.md).
+difference. Qwen3.5-9B, the planned teacher, is right in 94%.
+These runs will be repeated, because a flaw in the simulated user was fixed since. See the [experiment log](docs/experiments.md).
 
 ## The problem
 
@@ -70,7 +71,7 @@ envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks),
                      generate.py (training tasks)
 evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
                      show.py (read transcripts), compare.py (compare two runs),
-                     collect.py (gather training examples)
+                     collect.py (let the teacher solve tasks), clean.py (keep good ones)
 agents/              scripted.py (fake agents), llm.py (real models)
 notebooks/           Kaggle notebooks
 configs/             model settings

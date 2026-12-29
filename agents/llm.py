@@ -56,7 +56,8 @@ class LLMAgent:
         if last_result is not None:
             if self.current_id is None:
                 # The model wrote plain text, so it gets a normal user message back.
-                text = last_result.get("user_reply", NUDGE)
+                reply = last_result.get("user_reply")
+                text = f"{reply}\n\n({NUDGE})" if reply else NUDGE
                 self.messages.append({"role": "user", "content": text})
             else:
                 self.messages.append(

@@ -15,6 +15,44 @@ Next:
 
 ---
 
+### 006: collecting the teacher's solutions (2026-12-29)
+
+**Question:** how many good training examples do we get from 600 generated tasks?
+
+**Setup:** Qwen3.5-9B, 8-bit, two Kaggle T4s, 600 tasks (seed 1), 1 attempt each,
+temperature 0.7. It took 162 minutes.
+
+**Result:** the 9B got 474 of 600 right (79%), with 49 false successes. The first version of
+the collector kept only 132. After fixing it, 472 are usable.
+
+| Type | Teacher right | Usable |
+|---|---|---|
+| Easy | 164/180 | 161 |
+| Multi-step | 125/180 | 114 |
+| Should ask | 73/120 | 106 |
+| Should hand over | 112/120 | 91 |
+
+**What went wrong, and the fixes:**
+- 275 right attempts were rejected because the 9B wrote a short summary in plain text before
+  calling `finish`. The summary is now removed instead.
+- 53 of the 59 `no_finish` attempts were caused by our simulated user. The model finished the
+  work and asked "Anything else?". The user answered by repeating its first reply, such as
+  "Emma Kim.", so the chat went round in circles. The user now says it has nothing more to add.
+- Usable can be higher than right, because those attempts were completed with the model's own
+  summary as the `finish` message. Every example was replayed and accepted by the checker.
+- The 9B asks "which Emma?" even when only one Emma has a meeting. In 18 examples the
+  question was replaced with a lookup.
+
+**What we learned:** the generated tasks are harder than the 20 development tasks (79% against
+94%). Weak spots of the teacher: swapping (8/23 usable) and moving half a day (12/33).
+
+**Limits:** the user fix changes the test, so runs 004 and 005 have to be repeated before they
+are compared with a trained model.
+
+**Next:** new 2B baseline, then LoRA and QLoRA.
+
+---
+
 ### 005: is the 9B good enough to teach? (2026-12-28)
 
 **Question:** is Qwen3.5-9B clearly better than the 2B on the same tasks?

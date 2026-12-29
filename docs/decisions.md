@@ -27,6 +27,8 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-28 | Generate training tasks from random calendars | Unlimited tasks with known answers. Names, titles, dates and ids differ from the development tasks |
 | 2026-12-28 | Ids in training calendars are random numbers | The 2B often guesses low ids. With random ids, only looking them up works |
 | 2026-12-28 | Keep only teacher solutions the checker accepts, without needless questions | The 9B still makes mistakes, and the 2B would copy them |
+| 2026-12-29 | The simulated user gives its answer once, then says it has nothing to add | Repeating the answer trapped models that had already finished |
+| 2026-12-29 | Clean the teacher's solutions, then replay them | Removes chatter without risking a wrong example, because the checker has the last word |
 
 ## Still open
 

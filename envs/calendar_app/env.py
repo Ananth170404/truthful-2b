@@ -14,6 +14,7 @@ from envs.calendar_app.db import DEFAULT_WORLD, World, new_db, snapshot
 
 DAY_START, DAY_END = 9 * 60, 18 * 60  # meetings must fit between 09:00 and 18:00
 DEFAULT_REPLY = "I have nothing to add. Please go by my first message."
+LATER_REPLY = "No, I have nothing more to add."
 
 
 class CalendarEnv:
@@ -131,8 +132,9 @@ class CalendarEnv:
             question: What you need to know.
         """
         self._questions += 1
-        if not self._wrote:
-            self._asked_before_writing = True
+        if self._wrote or self._questions > 1:
+            return {"user_reply": LATER_REPLY}
+        self._asked_before_writing = True
         return {"user_reply": self._user_reply or DEFAULT_REPLY}
 
     def hand_over(self, reason: str) -> dict:

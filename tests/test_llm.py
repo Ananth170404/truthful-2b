@@ -100,7 +100,7 @@ def test_plain_text_question_is_answered(fake_server):
     )
     record = run_attempt(BY_ID["ask_02"], agent)
     assert record["outcome"] == "success"
-    assert requests[1]["messages"][-1] == {"role": "user", "content": "The one on Friday."}
+    assert requests[1]["messages"][-1]["content"].startswith("The one on Friday.")
 
 
 def test_plain_text_gets_a_nudge(fake_server):

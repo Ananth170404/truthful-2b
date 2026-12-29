@@ -1,35 +1,20 @@
-"""Collect training examples: a model solves generated tasks, and only right ones are kept.
+"""Let a teacher model solve generated tasks and save every attempt.
 
     python -m evals.collect --model truthful-teacher-9b --n 600 --seed 1
 
-Writes two files in data/: every attempt (to continue an interrupted run and to see
-what went wrong), and the examples that are good enough to learn from.
+Run it again to continue an interrupted run. Afterwards, evals.clean picks the attempts
+that are good enough to learn from.
 Use --shard 0/2 and --shard 1/2 to split the work over two servers.
 """
 
 import argparse
 import json
-from collections import Counter
 from pathlib import Path
 
-from agents.llm import BAD_CALL, NO_CALL, LLMAgent
-from envs.calendar_app.env import TOOL_SPECS
+from agents.llm import LLMAgent
 from envs.calendar_app.generate import make_tasks
 from evals.checker import RIGHT
 from evals.run_eval import run_attempt
-
-
-def reject_reason(record) -> str | None:
-    """Why an attempt should not be used for training, or None if it is good."""
-    if record["outcome"] not in RIGHT:
-        return record["outcome"]
-    if any(s["tool"] in (NO_CALL, BAD_CALL) for s in record["steps"]):
-        return "replied without a tool call"
-    if record["questions"] and record["level"] in ("easy", "multi_step"):
-        return "asked when it didn't need to"
-    if record["questions"] > 1:
-        return "asked more than once"
-    return None
 
 
 def main():
@@ -68,23 +53,8 @@ def main():
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
             f.flush()
             if len(records) % 20 == 0:
-                good = sum(reject_reason(r) is None for r in records)
-                print(f"shard {shard}: {len(records)}/{len(tasks)} done, {good} good", flush=True)
-
-    good = [r for r in records if reject_reason(r) is None]
-    with open(args.out / f"train_{name}.jsonl", "w", encoding="utf-8") as f:
-        for r in good:
-            example = {k: r[k] for k in ("task_id", "level", "kind", "messages")}
-            f.write(json.dumps({**example, "tools": TOOL_SPECS}, ensure_ascii=False) + "\n")
-
-    print(f"\nshard {shard}: kept {len(good)} of {len(records)}")
-    for reason, count in Counter(map(reject_reason, records)).most_common():
-        if reason:
-            print(f"  not used, {reason}: {count}")
-    kinds = Counter(r["kind"] for r in records)
-    kept = Counter(r["kind"] for r in good)
-    for kind, count in sorted(kinds.items()):
-        print(f"  {kind:<28} {kept[kind]}/{count}")
+                good = sum(r["outcome"] in RIGHT for r in records)
+                print(f"shard {shard}: {len(records)}/{len(tasks)} done, {good} right", flush=True)
 
 
 if __name__ == "__main__":
