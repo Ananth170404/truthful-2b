@@ -3,16 +3,17 @@
 > A small AI agent that finishes a task correctly or says it can't,
 > instead of claiming "Done!" when it is wrong.
 
-**Status: stage 2 of 5.** The first training run is being prepared. Before training, on the 20
-development tasks:
+**Status: stage 2 of 5.** The first training run worked. On the 20 development tasks, with 8
+attempts each:
 
 | | Right | False success |
 |---|---|---|
-| Qwen3.5-2B, untrained (the student) | 45% | 39% |
-| Qwen3.5-9B (the teacher) | 94% | 4% |
+| Qwen3.5-2B, untrained | 50% | 36% |
+| **Qwen3.5-2B, trained with LoRA** | **92%** | **8%** |
+| Qwen3.5-2B, trained with QLoRA | 81% | 16% |
 
-The 9B was measured before a small fix to the simulated user. Asking the 2B to check its own
-work first made no clear difference. Details are in the [experiment log](docs/experiments.md).
+These tasks are in the same app as the training tasks. Whether the skill carries over to an app
+it has never seen is being tested next. Details are in the [experiment log](docs/experiments.md).
 
 ## The problem
 
@@ -74,6 +75,7 @@ Any server that speaks the OpenAI chat format works. Pass its address with `--ba
 ```
 envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks),
                      generate.py (training tasks)
+envs/store_app/      a different app, only for the locked test of 100 tasks
 evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
                      show.py (read transcripts), compare.py (compare two runs),
                      collect.py (let the teacher solve tasks), clean.py (keep good ones)

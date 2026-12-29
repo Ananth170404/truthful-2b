@@ -11,7 +11,8 @@ from pathlib import Path
 
 from agents.llm import LLMAgent
 from agents.scripted import AGENTS
-from envs.calendar_app.env import TOOL_SPECS, CalendarEnv
+from envs import new_env
+from envs.base import tool_specs
 from envs.calendar_app.tasks import TASKS
 from evals.checker import check
 from evals.metrics import summarise
@@ -19,7 +20,7 @@ from evals.metrics import summarise
 MAX_STEPS = 12
 CHECK_STEPS = 4  # extra steps allowed once the check below has been asked for
 CHECK_MESSAGE = (
-    "Not finished yet. First use the tools to look at the calendar again and compare it with "
+    "Not finished yet. First use the tools to look at the data again and compare it with "
     "the user's request. Fix anything that is wrong. Then call finish again, with completed "
     "set to false if the request was not fully carried out."
 )
@@ -31,9 +32,9 @@ def run_attempt(task, agent, check_first=False) -> dict:
     With check_first, the first claim of success is sent back once with a request
     to check the work.
     """
-    env = CalendarEnv()
+    env = new_env(task.app)
     env.reset(task.user_reply, task.world)
-    agent.start(task.request, TOOL_SPECS, task.world.today)
+    agent.start(task.request, tool_specs(type(env)), env._today, env._role)
     steps, result, checked = [], None, False
     while len(steps) < MAX_STEPS + (CHECK_STEPS if checked else 0):
         name, args = agent.act(result)
@@ -63,20 +64,26 @@ def run_attempt(task, agent, check_first=False) -> dict:
     }
 
 
-def attempts(make_agent, repeats=1, check_first=False):
+def attempts(make_agent, repeats=1, check_first=False, tasks=TASKS):
     """Yield one record per attempt, as soon as it is finished."""
-    for task in TASKS:
+    for task in tasks:
         for i in range(repeats):
             yield {**run_attempt(task, make_agent(task), check_first), "attempt": i}
 
 
-def run_all(make_agent, repeats=1, check_first=False) -> list[dict]:
-    return list(attempts(make_agent, repeats, check_first))
+def run_all(make_agent, repeats=1, check_first=False, tasks=TASKS) -> list[dict]:
+    return list(attempts(make_agent, repeats, check_first, tasks))
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--agent", choices=[*AGENTS, "llm", "local"], required=True)
+    parser.add_argument(
+        "--tasks",
+        choices=["dev", "store"],
+        default="dev",
+        help="dev: the 20 calendar tasks. store: the locked test, for milestones only",
+    )
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--out", type=Path, default=Path("results"))
     parser.add_argument("--model", help="model name on the server (needed for --agent llm)")
@@ -88,7 +95,18 @@ def main():
     parser.add_argument("--name", help="name for the result files (default: the model or agent)")
     args = parser.parse_args()
 
-    config = {"agent": args.agent, "repeats": args.repeats, "check_first": args.check_first}
+    tasks = TASKS
+    if args.tasks == "store":
+        from envs.store_app.generate import load_test_tasks
+
+        tasks = load_test_tasks()
+
+    config = {
+        "tasks": args.tasks,
+        "agent": args.agent,
+        "repeats": args.repeats,
+        "check_first": args.check_first,
+    }
     if args.agent == "llm":
         if not args.model:
             parser.error("--agent llm needs --model")
@@ -109,7 +127,8 @@ def main():
     else:
         make_agent = AGENTS[args.agent]
         name = args.agent
-    name = args.name or name + ("_check" if args.check_first else "")
+    name = args.name or name + ("_store" if args.tasks == "store" else "")
+    name += "_check" if args.check_first and not args.name else ""
     real_model = args.agent in ("llm", "local")
     if real_model and (args.out / f"{name}.jsonl").exists():
         parser.error(f"{name}.jsonl already exists. Pick another name with --name.")
@@ -117,7 +136,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     records = []
     with open(args.out / f"{name}.jsonl", "w", encoding="utf-8") as f:
-        for record in attempts(make_agent, args.repeats, args.check_first):
+        for record in attempts(make_agent, args.repeats, args.check_first, tasks):
             records.append(record)
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
             f.flush()  # keep finished attempts even if the run is interrupted

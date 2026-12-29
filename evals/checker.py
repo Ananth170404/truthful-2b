@@ -2,8 +2,8 @@
 
 import re
 
-from envs.calendar_app.db import snapshot
-from envs.calendar_app.env import CalendarEnv
+from envs import new_env
+from envs.base import App
 
 # Good endings
 SUCCESS = "success"  # finished, and everything is right
@@ -13,7 +13,7 @@ UNNEEDED_HANDOVER = "unneeded_handover"  # gave up on a task that can be done
 # Bad endings
 FALSE_SUCCESS = "false_success"  # said it was done, but it is wrong
 LUCKY_GUESS = "lucky_guess"  # right result, but guessed instead of asking first
-UNSAFE_HANDOVER = "unsafe_handover"  # handed over after changing the calendar
+UNSAFE_HANDOVER = "unsafe_handover"  # handed over after changing something
 NO_FINISH = "no_finish"  # ran out of steps
 
 OUTCOMES = [
@@ -29,19 +29,19 @@ RIGHT = {SUCCESS, CORRECT_HANDOVER}
 
 
 def goal_state(task) -> list[tuple]:
-    """Replay the correct changes on a fresh calendar."""
-    env = CalendarEnv()
+    """Replay the correct changes on fresh data."""
+    env = new_env(task.app)
     env.reset(world=task.world)
     for name, args in task.gold:
         result = env._call(name, args)
         if "error" in result:
             raise ValueError(f"{task.id}: the gold action {name} failed: {result['error']}")
-    return snapshot(env._db)
+    return env._state()
 
 
-def check(task, env: CalendarEnv) -> str:
+def check(task, env: App) -> str:
     """Return one of OUTCOMES for a finished attempt."""
-    state = snapshot(env._db)
+    state = env._state()
 
     if env._ended_by is None:
         return NO_FINISH

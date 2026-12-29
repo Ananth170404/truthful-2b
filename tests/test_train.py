@@ -103,7 +103,8 @@ def test_parse_reply():
     reply = parse_reply(text)
     assert reply["content"] == "Let me check."
     call = reply["tool_calls"][0]["function"]
-    assert call == {"name": "list_meetings", "arguments": {"date": "2027-01-05", "contact_id": None}}
+    assert call["name"] == "list_meetings"
+    assert call["arguments"] == {"date": "2027-01-05", "contact_id": None}
     assert "tool_calls" not in parse_reply("All done!")
     assert parse_reply("<tool_call>\n<function=finish>\n<parameter=mess") is None
     two = parse_reply(text + "\n" + text)

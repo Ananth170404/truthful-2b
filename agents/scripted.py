@@ -1,7 +1,7 @@
 """Fake agents with known behaviour, used to test the checker.
 
 They are allowed to see the task's correct answer. A real agent only gets
-`start(request, tools, today)` and the result of each tool call.
+`start(request, tools, today, role)` and the result of each tool call.
 """
 
 
@@ -11,7 +11,7 @@ class ScriptedAgent:
     def __init__(self, calls):
         self.calls = list(calls)
 
-    def start(self, request, tools, today):
+    def start(self, request, tools, today, role):
         self.position = 0
 
     def act(self, last_result):
@@ -40,10 +40,10 @@ def liar(task):
 
 
 def careless(task):
-    """Changes the wrong meeting or person, then says it is done."""
+    """Changes the wrong meeting, person or order, then says it is done."""
     calls = []
     for name, args in task.gold:
-        key = "contact_id" if name == "create_meeting" else "meeting_id"
+        key = next(k for k in ("contact_id", "meeting_id", "order_id") if k in args)
         calls.append((name, {**args, key: args[key] % 8 + 1}))
     return ScriptedAgent([*calls, DONE])
 

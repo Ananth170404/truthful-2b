@@ -15,6 +15,51 @@ Next:
 
 ---
 
+### 008: LoRA against QLoRA (2026-12-29)
+
+**Question:** does training on the teacher's solutions work, and which method is better?
+
+**Setup:** Qwen3.5-2B, 432 training examples and 40 held out, 3 epochs, rank 16, learning rate
+2e-4, one training run each. All three models were tested by the same code on a Kaggle T4,
+in 16-bit, with 8 attempts on each of the 20 development tasks.
+
+| | Untrained | LoRA | QLoRA |
+|---|---|---|---|
+| Right | 50% | **92%** | 81% |
+| False success | 36% | **8%** | 16% |
+| Easy | 41/64 | 64/64 | 63/64 |
+| Multi-step | 22/48 | 35/48 | 37/48 |
+| Should ask | 6/24 | 24/24 | 5/24 |
+| Should hand over | 11/24 | 24/24 | 24/24 |
+| Training time | | 35 min | 34 min |
+| Peak training memory | | 14.0 GB | 13.6 GB |
+| Held-out loss, before and after | | 0.249 to 0.125 | 0.258 to 0.129 |
+
+| Change | Right (95% interval) | False success (95% interval) |
+|---|---|---|
+| Untrained to LoRA | +42% (+27% to +58%) | -29% (-46% to -13%) |
+| Untrained to QLoRA | +31% (+12% to +49%) | -20% (-38% to -3%) |
+| LoRA to QLoRA | -11% (-26% to +1%) | +9% (-3% to +24%) |
+
+**What we learned:**
+- Training works. LoRA is far better than the untrained model.
+- LoRA learned to look ids up, to ask, and to hand over: 48 of 48 on the last two types.
+- QLoRA did not learn to ask. In `ask_02` it cancelled both meetings every time. Its overall
+  gap to LoRA is not conclusive (the interval includes 0).
+- The held-out losses are nearly equal, although behaviour differs a lot. Loss alone would
+  have hidden this.
+- QLoRA saved almost no memory here.
+- LoRA's remaining 12 false successes are in three tasks: swapping two meetings (6), the
+  earliest free slot (4) and "afternoon" meetings (2). The teacher was weak on two of these too.
+
+**Limits:** one training run per method. The QLoRA adapter was trained on the 4-bit model but
+tested on the 16-bit one, which may cost it something. The tasks are close to the training
+tasks, so this does not show that the skill carries over.
+
+**Next:** the locked store test.
+
+---
+
 ### 007: corrected baseline for the 2B (2026-12-29)
 
 **Question:** what does the untrained 2B score now that the simulated user is fixed?

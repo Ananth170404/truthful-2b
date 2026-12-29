@@ -23,6 +23,7 @@ class Task:
     note: str = ""  # why the task is here
     example_answer: str = "Done!"  # a final message that would be right
     world: World = DEFAULT_WORLD
+    app: str = "calendar"
 
 
 def move(meeting_id, date, start):

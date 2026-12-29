@@ -13,7 +13,7 @@ distillation, reinforcement learning, or both? Does the gain survive 4-bit compr
 - [ ] Repeat the baseline at full precision on Kaggle, just before training
 - [x] Same baseline with a forced "check before you say done" step
 - [x] Teacher check: is Qwen3.5-9B clearly better on the same tasks?
-- [ ] Locked test set of about 100 new tasks, in an app never used for training
+- [x] Locked test set of 100 new tasks, in an app never used for training (online store)
 - [ ] Get tau2-bench and the BFCL multi-turn section running
 
 **Result: go** (run 004). The check made no clear difference.
@@ -29,7 +29,8 @@ justified and the project changes direction.
 - [ ] Clean AReaL-tau2-data and remove overlap with the tests
 - [ ] Add examples of asking and handing over
 - [x] Training code, tested on the CPU with a tiny random Qwen3.5
-- [ ] LoRA and QLoRA on the same data; keep the better one
+- [x] LoRA and QLoRA on the same data; keep the better one (LoRA, run 008)
+- [ ] First result on the locked store test
 
 ## Stage 3: compare training methods
 

@@ -32,6 +32,9 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-29 | Train with Unsloth and our own tokenizing | Unsloth runs Qwen3.5 on free GPUs. Our own code makes sure only the assistant's turns are learned, and it can be tested without a GPU |
 | 2026-12-29 | Still compare QLoRA, although Unsloth advises against it for Qwen3.5 | It is a cheap experiment, and our own result is better evidence than a general warning |
 | 2026-12-29 | Test the base model and both adapters in the same notebook, in 16-bit | Same code, precision and settings, so only the training differs |
+| 2026-12-29 | Continue with LoRA | Run 008: better at asking, and QLoRA saved almost no memory |
+| 2026-12-29 | The locked test is a different app, an online store | New tools, names and rules, so remembering the calendar doesn't help |
+| 2026-12-29 | Use the store test only at milestones, and never train or tune on it | Looking at it often would slowly turn it into another development set |
 
 ## Still open
 

@@ -28,6 +28,22 @@ correct one.
 Always read the first two together. An agent that hands over everything has 0% false
 success and is useless.
 
+## Two sets of tasks
+
+| | Development | Locked test |
+|---|---|---|
+| App | Calendar | Online store |
+| Tasks | 20, written by hand | 100, generated once and saved |
+| Used in training | Same app, different tasks | Never |
+| When to run it | Any time | Only at milestones |
+| Command | `--tasks dev` | `--tasks store` |
+
+A test checks a fingerprint of the store file, so it can't change by accident. The store has
+rules of its own: orders can only be changed while processing, and refunded after delivery.
+
+Reading failed store attempts is allowed for the teacher, to check that a task is fair. For
+the trained model, look at the totals only.
+
 ## The "check first" test
 
 With `--check-first`, the first claim of success is sent back once: look at the calendar
