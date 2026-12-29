@@ -37,6 +37,8 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-29 | Use the store test only at milestones, and never train or tune on it | Looking at it often would slowly turn it into another development set |
 | 2026-12-29 | Train on more apps before distillation and RL | Run 009: the habit of asking did not carry over from one app |
 | 2026-12-29 | Don't train on the retail part of AReaL-tau2-data | It is also about store orders, so it would spoil the locked test |
+| 2026-12-29 | Three new training apps, with 5 in 16 tasks needing a question | Asking was the weak spot. Many tasks look unclear but can be solved by looking, so that "always ask" doesn't work either |
+| 2026-12-29 | Train twice with different seeds from now on | One run can't show whether a difference is luck |
 
 ## Still open
 

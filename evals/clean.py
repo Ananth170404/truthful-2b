@@ -4,7 +4,7 @@
 
 The 9B often says "All done, anything else?" in plain text before it calls finish. That
 is harmless, but we don't want the 2B to copy it. This removes such chatter, adds a missing
-finish call, and replays the tool calls on a fresh calendar. Only examples that the checker still
+finish call, and replays the tool calls on fresh data. Only examples that the checker still
 accepts are kept, so cleaning can't let a wrong solution through.
 """
 
@@ -15,12 +15,12 @@ from pathlib import Path
 
 from agents.llm import BAD_CALL, NO_CALL
 from agents.scripted import ScriptedAgent
-from envs.calendar_app.env import TOOL_SPECS
-from envs.calendar_app.generate import make_tasks
+from envs import new_env
+from envs.base import tool_specs
+from envs.training import training_tasks
 from evals.checker import RIGHT
 from evals.run_eval import run_attempt
 
-WRITES = {"create_meeting", "move_meeting", "cancel_meeting"}
 ENDS = {"finish", "hand_over"}
 
 
@@ -59,7 +59,7 @@ def clean_calls(steps) -> list[tuple] | None:
             continue
         if name == "ask_user" and calls and calls[-1][0] == "ask_user":
             continue  # asked again straight away and got nothing new
-        if name in WRITES and "error" not in result:
+        if name not in ENDS and "ok" in result:  # only tools that change something say "ok"
             wrote, summary = True, ""
         if name in ENDS:
             key = "message" if name == "finish" else "reason"
@@ -110,7 +110,9 @@ def to_messages(record, system) -> list[dict]:
 def clean(record, task) -> tuple[dict | None, str | None]:
     """Return (example, None) if usable, otherwise (None, reason)."""
     if record["request"] != task.request:
-        raise SystemExit(f"{task.id} doesn't match. Use the same --n and --seed as the collection.")
+        raise SystemExit(
+            f"{task.id} doesn't match. Use the same --source, --n and --seed as for collecting."
+        )
     calls = clean_calls(record["steps"])
     if calls is None:
         return None, "never finished"
@@ -124,7 +126,7 @@ def clean(record, task) -> tuple[dict | None, str | None]:
         "level": task.level,
         "kind": task.note,
         "messages": to_messages(replay, record["messages"][0]["content"]),
-        "tools": TOOL_SPECS,
+        "tools": tool_specs(type(new_env(task.app))),
     }
     return example, None
 
@@ -132,6 +134,7 @@ def clean(record, task) -> tuple[dict | None, str | None]:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("files", nargs="+")
+    parser.add_argument("--source", choices=["calendar", "multi"], default="calendar")
     parser.add_argument("--n", type=int, required=True)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -146,7 +149,7 @@ def main():
         with open(path, encoding="utf-8") as f:
             records.extend(json.loads(line) for line in f)
 
-    tasks = {t.id: t for t in make_tasks(args.n, args.seed)}
+    tasks = {t.id: t for t in training_tasks(args.source, args.n, args.seed)}
     examples, reasons = [], Counter()
     for record in sorted(records, key=lambda r: r["task_id"]):
         example, reason = clean(record, tasks[record["task_id"]])

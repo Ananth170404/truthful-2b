@@ -84,6 +84,7 @@ Any server that speaks the OpenAI chat format works. Pass its address with `--ba
 ```
 envs/calendar_app/   db.py (data), env.py (tools), tasks.py (the 20 tasks),
                      generate.py (training tasks)
+envs/train_apps/     three more training apps: board.py, expenses.py, library.py
 envs/store_app/      a different app, only for the locked test of 100 tasks
 evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
                      show.py (read transcripts), compare.py (compare two runs),

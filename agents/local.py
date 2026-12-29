@@ -74,6 +74,7 @@ class LocalAgent(LLMAgent):
                 eos_token_id=self.tokenizer.convert_tokens_to_ids("<|im_end|>"),
                 pad_token_id=self.tokenizer.pad_token_id,
             )
+        torch.cuda.empty_cache()  # long and short prompts alternate, which wastes memory
         text = self.tokenizer.decode(output[0][length:], skip_special_tokens=False)
         reply = parse_reply(text.split("<|im_end|>")[0])
         if reply is None:

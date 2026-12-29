@@ -43,8 +43,9 @@ def careless(task):
     """Changes the wrong meeting, person or order, then says it is done."""
     calls = []
     for name, args in task.gold:
-        key = next(k for k in ("contact_id", "meeting_id", "order_id") if k in args)
-        calls.append((name, {**args, key: args[key] % 8 + 1}))
+        key = next((k for k in args if k.endswith("_id")), None)
+        if key:  # without an id it simply forgets the step
+            calls.append((name, {**args, key: args[key] % 8 + 1}))
     return ScriptedAgent([*calls, DONE])
 
 

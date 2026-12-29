@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from agents.llm import LLMAgent
-from envs.calendar_app.generate import make_tasks
+from envs.training import training_tasks
 from evals.checker import RIGHT
 from evals.run_eval import run_attempt
 
@@ -21,6 +21,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True)
     parser.add_argument("--base-url", default="http://127.0.0.1:11434/v1")
+    parser.add_argument("--source", choices=["calendar", "multi"], default="calendar")
     parser.add_argument("--n", type=int, default=600, help="tasks in total, over all shards")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--shard", default="0/1")
@@ -29,9 +30,10 @@ def main():
     args = parser.parse_args()
 
     shard, shards = map(int, args.shard.split("/"))
-    tasks = make_tasks(args.n, args.seed)[shard::shards]
+    tasks = training_tasks(args.source, args.n, args.seed)[shard::shards]
     args.out.mkdir(parents=True, exist_ok=True)
-    name = f"seed{args.seed}_shard{shard}of{shards}"
+    name = "" if args.source == "calendar" else f"{args.source}_"
+    name += f"seed{args.seed}_shard{shard}of{shards}"
     log = args.out / f"attempts_{name}.jsonl"
     records = []
     if log.exists():

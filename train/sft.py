@@ -38,14 +38,14 @@ def text_tokenizer(tokenizer):
     return inner
 
 
-def load_for_training(mode):
+def load_for_training(mode, seed=0):
     from unsloth import FastLanguageModel
 
     model, tokenizer = FastLanguageModel.from_pretrained(
         BASE, max_seq_length=8192, load_in_4bit=mode == "qlora", dtype=None
     )
     model = FastLanguageModel.get_peft_model(
-        model, **LORA, use_gradient_checkpointing="unsloth", random_state=0
+        model, **LORA, use_gradient_checkpointing="unsloth", random_state=seed
     )
     return model, text_tokenizer(tokenizer)
 
@@ -82,7 +82,7 @@ def run_training(model, tokenizer, train_set, check_set, args, precision) -> dic
         prediction_loss_only=True,
         remove_unused_columns=False,
         report_to="none",
-        seed=0,
+        seed=args.seed,
         **precision,
     )
     trainer = Trainer(
@@ -111,19 +111,20 @@ def run_training(model, tokenizer, train_set, check_set, args, precision) -> dic
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data", required=True)
+    parser.add_argument("--data", nargs="+", required=True, help="one or more files")
+    parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--mode", choices=["lora", "qlora"], required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--epochs", type=float, default=3)
     parser.add_argument("--max-steps", type=int, default=-1, help="stop early, for a quick trial")
     args = parser.parse_args()
 
-    model, tokenizer = load_for_training(args.mode)  # Unsloth must be imported first
+    model, tokenizer = load_for_training(args.mode, args.seed)  # Unsloth must be imported first
     from unsloth import is_bfloat16_supported
 
     from train.data import load_examples, split
 
-    train_set, check_set = split(load_examples(args.data))
+    train_set, check_set = split([e for path in args.data for e in load_examples(path)])
     if args.max_steps > 0:
         check_set = check_set[:4]
     bf16 = is_bfloat16_supported()
@@ -133,7 +134,8 @@ def main():
     Path(args.out).mkdir(parents=True, exist_ok=True)
     model.save_pretrained(args.out)
     tokenizer.save_pretrained(args.out)
-    info = {"mode": args.mode, "base": BASE, "epochs": args.epochs, "lora": LORA, **result}
+    info = {"mode": args.mode, "seed": args.seed, "base": BASE, "epochs": args.epochs}
+    info.update(lora=LORA, **result)
     with open(Path(args.out) / "training.json", "w", encoding="utf-8") as f:
         json.dump(info, f, indent=2)
     print("\n" + json.dumps({k: v for k, v in info.items() if k not in ("log", "lora")}, indent=2))

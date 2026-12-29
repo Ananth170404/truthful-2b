@@ -11,4 +11,16 @@ def new_env(app: str):
         from envs.store_app.env import StoreEnv
 
         return StoreEnv()
+    if app == "board":
+        from envs.train_apps.board import BoardEnv
+
+        return BoardEnv()
+    if app == "expenses":
+        from envs.train_apps.expenses import ExpensesEnv
+
+        return ExpensesEnv()
+    if app == "library":
+        from envs.train_apps.library import LibraryEnv
+
+        return LibraryEnv()
     raise ValueError(f"Unknown app: {app}")

@@ -138,7 +138,7 @@ def test_train_save_load_and_run(tokenizer, examples, tmp_path):
 
     short = sorted(examples, key=lambda e: len(json.dumps(e["messages"])))[:4]
     model = peft.get_peft_model(tiny(), peft.LoraConfig(**{**LORA, "r": 4}))
-    args = argparse.Namespace(out=str(tmp_path), epochs=1, max_steps=6)
+    args = argparse.Namespace(out=str(tmp_path), epochs=1, max_steps=6, seed=0)
     precision = {"bf16": False, "fp16": False, "use_cpu": True}
     result = run_training(model, tokenizer, short[:3], short[3:], args, precision)
     assert result["steps"] == 6
