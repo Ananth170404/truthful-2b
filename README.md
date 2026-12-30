@@ -24,8 +24,9 @@ ourselves. Public benchmarks come next. Details are in the [experiment log](docs
 | 5-bit | 88% | 4% | 97 tokens/s |
 | 4-bit | 81% | 12% | 104 tokens/s |
 
-The 8-bit version scored 93.5% right and 4.5% false success on the locked store test. 4-bit undoes part of the
-training: it goes back to guessing.
+On the locked store test, the 8-bit version scored 93.5% right and 4.5% false success, a little
+below the same model in 16-bit (97% and 2.5%). 4-bit undoes part of the training: it goes back
+to guessing.
 
 ## The problem
 

@@ -41,15 +41,14 @@ GPU memory in use while running was 2.1 GB for 8-bit and 1.4 GB for 4-bit.
 
 **Locked store test:**
 
-| | 16-bit, seed 0 (run 010) | 8-bit, seed 0 |
-|---|---|---|
-| Right | 97.0% | 93.5% |
-| False success | 2.5% | 4.5% |
-
-The paired interval for this difference has not been calculated yet.
+| | 16-bit, seed 0 (run 010) | 8-bit, seed 0 | Change (95% interval) |
+|---|---|---|---|
+| Right | 97.0% | 93.5% | -4% (-6% to -1%) |
+| False success | 2.5% | 4.5% | +2% (+0% to +4%) |
 
 **What we learned:**
-- 8-bit keeps most of the improvement. 4-bit loses a clear part of it.
+- 8-bit keeps most of the improvement, but not all: the store test shows a small loss that is
+  probably not luck. 4-bit loses a clear part of it.
 - The 4-bit losses are concentrated. Two of the 20 tasks give 14 of its 22 extra failures.
   - `easy_02`, 0 of 8 right: for "Friday" it always looked up Tuesday's date. The tool result
     said "Tuesday", and it still told the user there was no meeting on Friday.
