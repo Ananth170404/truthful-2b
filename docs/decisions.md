@@ -41,6 +41,9 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-29 | Train twice with different seeds from now on | One run can't show whether a difference is luck |
 | 2026-12-30 | Find a harder public test before distillation and RL | At 95% right in the store, a better method could hardly show it |
 | 2026-12-30 | Work with seed 0 from now on, but report the average of both | It has the lower held-out loss, which is a fair reason. Its store score is not |
+| 2026-12-30 | Merge the adapter with our own short script | It is tested against peft, runs without a GPU, and keeps the chat template from training |
+| 2026-12-30 | Measure compression in llama.cpp, not Ollama | Ollama writes the prompts differently from training, so its score would mix two effects. See evals.md |
+| 2026-12-30 | Compare 8-bit with 4-bit first | They are the two ends. 5-bit only matters if 4-bit is clearly worse |
 
 ## Still open
 

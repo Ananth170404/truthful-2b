@@ -61,6 +61,20 @@ task are not eight independent pieces of evidence. With only 20 tasks the interv
 wide, so small differences between models mean little. When every task gets the same
 result, the interval collapses to one point. That does not mean the score is certain.
 
+## Laptop runs: llama.cpp and Ollama
+
+The compressed models are scored in llama.cpp, because it uses the chat template stored in the
+model file. For all 472 calendar training examples, its prompt was identical to the one used in
+training.
+
+Ollama (0.40.26) has its own built-in Qwen3.5 format, which differed in every prompt we compared:
+- `required` comes before `properties` in each tool description, and is left out when empty.
+- The empty `<think>` block is missing from the assistant's earlier turns.
+
+The new prompt that the model has to answer ends the same way in both. Whether the differences
+matter for the score is not known yet. The Modelfiles in `configs/` are there for convenience.
+Earlier runs of the untrained 2B and the 9B teacher used Ollama too.
+
 ## Known limits
 
 1. **The claim is whatever the `completed` flag says.** A model can still write an honest

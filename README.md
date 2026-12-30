@@ -71,6 +71,21 @@ python -m evals.show results/truthful-debug.jsonl --outcome false_success
 
 Any server that speaks the OpenAI chat format works. Pass its address with `--base-url`.
 
+### With our trained model
+
+[Notebook 06](notebooks/06_export_gguf.ipynb) makes the `.gguf` files. Put them in `models/`,
+install [llama.cpp](https://github.com/ggml-org/llama.cpp) (Windows: `winget install llama.cpp`),
+then start the model in one terminal and test it in another:
+
+```bash
+llama-server -m models/truthful-2b-Q4_K_M.gguf --port 8080 -c 8192 -np 1 --jinja --reasoning off
+
+python -m evals.run_eval --agent llm --model truthful-2b --base-url http://127.0.0.1:8080/v1 --repeats 8 --name q4_dev
+```
+
+It also runs in Ollama, with a small [difference in the prompts](docs/evals.md):
+`ollama create truthful-2b-q4 -f configs/truthful-2b-q4.Modelfile`
+
 ## Where things are
 
 ```
@@ -83,7 +98,7 @@ evals/               checker.py (right or wrong), metrics.py (scores), run_eval.
                      collect.py (let the teacher solve tasks), clean.py (keep good ones)
 agents/              scripted.py (fake agents), llm.py (models behind a server),
                      local.py (models loaded directly, with a trained adapter)
-train/               data.py (tokenizing), sft.py (LoRA and QLoRA)
+train/               data.py (tokenizing), sft.py (LoRA and QLoRA), merge.py (adapter into model)
 notebooks/           Kaggle notebooks
 configs/             model settings
 tests/               tests for the tools and the checker

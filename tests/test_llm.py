@@ -130,6 +130,20 @@ def test_server_error_is_counted_and_the_attempt_continues(fake_server):
     assert record["server_errors"] == 1
 
 
+def test_too_long_conversation_ends_one_attempt_not_the_run(monkeypatch):
+    import io
+    import urllib.error
+
+    def refuse(request, timeout):
+        body = io.BytesIO(b'{"error": {"code": 400, "type": "exceed_context_size_error"}}')
+        raise urllib.error.HTTPError(request.full_url, 400, "Bad Request", {}, body)
+
+    monkeypatch.setattr("urllib.request.urlopen", refuse)
+    record = run_attempt(BY_ID["easy_01"], LLMAgent("x", "http://127.0.0.1:1/v1"))
+    assert record["outcome"] == "no_finish"
+    assert record["server_errors"] > 0
+
+
 def test_unknown_model_stops_the_run(fake_server):
     agent, _ = fake_server([404])
     with pytest.raises(SystemExit, match="404"):

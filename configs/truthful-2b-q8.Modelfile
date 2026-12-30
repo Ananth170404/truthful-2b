@@ -1,0 +1,11 @@
+# Our trained 2B model in 8-bit. Put the .gguf file from notebook 06 in models/ first.
+# Create it with: ollama create truthful-2b-q8 -f configs/truthful-2b-q8.Modelfile
+FROM ../models/truthful-2b-Q8_0.gguf
+# Ollama writes prompts slightly differently from training. See docs/evals.md.
+RENDERER qwen3.5
+PARSER qwen3.5
+PARAMETER num_ctx 8192
+PARAMETER temperature 0.7
+PARAMETER top_p 0.95
+PARAMETER top_k 20
+PARAMETER presence_penalty 0

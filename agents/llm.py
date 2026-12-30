@@ -115,7 +115,9 @@ class LLMAgent:
                 data = json.load(response)
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:500]
-            if e.code == 500:  # Ollama does this when the model writes a broken tool call
+            # 500: Ollama does this when the model writes a broken tool call.
+            # The other one: llama.cpp does this when the conversation has become too long.
+            if e.code == 500 or "exceed_context_size" in detail:
                 self.server_errors += 1
                 self.last_server_error = detail
                 return None
