@@ -33,7 +33,7 @@ justified and the project changes direction.
 - [x] First result on the locked store test (run 009: right improved, false success did not)
 - [x] Three more training apps: to-do board, expense tracker, library desk
 - [x] Retrain on all apps, then repeat the store test (run 010: right 95%, false success 5%)
-- [ ] Export to GGUF, so the model runs on the laptop (code ready, real run pending)
+- [x] Export to GGUF, so the model runs on the laptop
 - [ ] First score on tau2-bench, for the untrained and the trained model
 
 ## Stage 3: compare training methods
@@ -49,8 +49,9 @@ Each starts from the stage 2 model and gets the same GPU limit.
 
 ## Stage 4: compress
 
-- [ ] 8-bit and 4-bit GGUF in llama.cpp: accuracy, false success, speed and memory on an RTX 3050
-- [ ] The same for 5-bit, only if 4-bit is clearly worse
+- [x] 8-bit, 5-bit and 4-bit in llama.cpp on an RTX 3050 (run 011: 8-bit holds up, 4-bit does not)
+- [x] Locked store test for the best version (8-bit: right 93.5%, false success 4.5%)
+- [ ] Optional: 4-bit calibrated on our training examples
 
 ## Stage 5: ship
 

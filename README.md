@@ -16,6 +16,17 @@ an app neither was tuned for: 100 online store tasks, 2 attempts each.
 The four-app result is the average of two training runs (97% and 92% right). We built this test
 ourselves. Public benchmarks come next. Details are in the [experiment log](docs/experiments.md).
 
+**On a laptop.** Compressed and run on an RTX 3050 (6 GB), on the 20 calendar tasks:
+
+| Version | Right | False success | Speed |
+|---|---|---|---|
+| **8-bit** | **94%** | **4%** | 72 tokens/s |
+| 5-bit | 88% | 4% | 97 tokens/s |
+| 4-bit | 81% | 12% | 104 tokens/s |
+
+The 8-bit version scored 93.5% right and 4.5% false success on the locked store test. 4-bit undoes part of the
+training: it goes back to guessing.
+
 ## The problem
 
 Small language models can run agents cheaply on a laptop. Their failures are often
@@ -78,13 +89,13 @@ install [llama.cpp](https://github.com/ggml-org/llama.cpp) (Windows: `winget ins
 then start the model in one terminal and test it in another:
 
 ```bash
-llama-server -m models/truthful-2b-Q4_K_M.gguf --port 8080 -c 8192 -np 1 --jinja --reasoning off
+llama-server -m models/truthful-2b-Q8_0.gguf --port 8080 -c 8192 -np 1 --jinja --reasoning off
 
-python -m evals.run_eval --agent llm --model truthful-2b --base-url http://127.0.0.1:8080/v1 --repeats 8 --name q4_dev
+python -m evals.run_eval --agent llm --model truthful-2b --base-url http://127.0.0.1:8080/v1 --repeats 8 --name q8_dev
 ```
 
 It also runs in Ollama, with a small [difference in the prompts](docs/evals.md):
-`ollama create truthful-2b-q4 -f configs/truthful-2b-q4.Modelfile`
+`ollama create truthful-2b-q8 -f configs/truthful-2b-q8.Modelfile`
 
 ## Where things are
 

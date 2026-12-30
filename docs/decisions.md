@@ -44,6 +44,7 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-30 | Merge the adapter with our own short script | It is tested against peft, runs without a GPU, and keeps the chat template from training |
 | 2026-12-30 | Measure compression in llama.cpp, not Ollama | Ollama writes the prompts differently from training, so its score would mix two effects. See evals.md |
 | 2026-12-30 | Compare 8-bit with 4-bit first | They are the two ends. 5-bit only matters if 4-bit is clearly worse |
+| 2026-12-30 | Use the 8-bit version on the laptop | Run 011: 4-bit triples false success, 5-bit gives up more often, and 8-bit fits easily in 6 GB |
 
 ## Still open
 
