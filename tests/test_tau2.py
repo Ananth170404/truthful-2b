@@ -5,7 +5,7 @@ from argparse import Namespace
 
 from evals import compare
 from evals.metrics import summarise
-from evals.tau2 import DO_NOTHING, TASKS, command, load, outcome
+from evals.tau2 import DO_NOTHING, PRACTICE, TASKS, command, load, outcome
 
 
 def attempt(reward=None, ended="user_stop", tools=(), task="2", error=None):
@@ -55,7 +55,7 @@ def test_two_runs_can_be_compared(tmp_path):
 
 def test_command():
     args = Namespace(
-        tau2="/t", name="base", tasks=3, trials=2, max_steps=100, at_once=4,
+        tau2="/t", name="base", tasks=3, trials=2, practice=False, max_steps=100, at_once=4,
         agent_url="http://a/v1", agent_model="agent", user_url="http://u/v1", user_model="customer",
     )  # fmt: skip
     line = command(args, "airline")
@@ -71,3 +71,9 @@ def test_command():
 def test_task_lists():
     assert len(set(TASKS["airline"])) == 20 and len(set(TASKS["retail"])) == 29
     assert DO_NOTHING.keys() == TASKS.keys()
+
+
+def test_practice_tasks_never_overlap_with_the_test():
+    assert len(set(PRACTICE["airline"])) == 30 and len(set(PRACTICE["retail"])) == 45
+    for domain, tasks in PRACTICE.items():
+        assert not set(tasks) & set(TASKS[domain])

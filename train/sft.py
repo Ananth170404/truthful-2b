@@ -116,15 +116,20 @@ def main():
     parser.add_argument("--mode", choices=["lora", "qlora"], required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--epochs", type=float, default=3)
+    parser.add_argument(
+        "--chat-share", type=float, default=0, help="share of examples to rewrite as plain chat"
+    )
     parser.add_argument("--max-steps", type=int, default=-1, help="stop early, for a quick trial")
     args = parser.parse_args()
 
     model, tokenizer = load_for_training(args.mode, args.seed)  # Unsloth must be imported first
     from unsloth import is_bfloat16_supported
 
+    from train.chat import mix
     from train.data import load_examples, split
 
     train_set, check_set = split([e for path in args.data for e in load_examples(path)])
+    train_set, check_set = mix(train_set, args.chat_share), mix(check_set, args.chat_share)
     if args.max_steps > 0:
         check_set = check_set[:4]
     bf16 = is_bfloat16_supported()
@@ -135,6 +140,7 @@ def main():
     model.save_pretrained(args.out)
     tokenizer.save_pretrained(args.out)
     info = {"mode": args.mode, "seed": args.seed, "base": BASE, "epochs": args.epochs}
+    info["chat_share"] = args.chat_share
     info.update(lora=LORA, **result)
     with open(Path(args.out) / "training.json", "w", encoding="utf-8") as f:
         json.dump(info, f, indent=2)

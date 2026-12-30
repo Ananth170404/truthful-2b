@@ -49,6 +49,8 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-30 | Qwen3.5-9B plays the customer | Free on Kaggle. The cost: no comparison with the public leaderboard |
 | 2026-12-30 | Count unusable replies in tau2 as failures, with no retries | tau2 leaves them out, which would flatter a weak model |
 | 2026-12-30 | Always report the do-nothing score next to tau2 results | It is 35% on airline, so a raw score can mislead |
+| 2026-12-30 | Rewrite half of the training examples as plain chat | Run 012: trained only on tool calls, the model could no longer talk to a customer |
+| 2026-12-30 | Try things on tau2's train tasks, keep its test tasks for milestones | Otherwise we would slowly tune the model to the test |
 
 ## Still open
 

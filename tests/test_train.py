@@ -161,3 +161,30 @@ def test_examples_file_round_trip(examples, tmp_path):
     path = tmp_path / "x.jsonl"
     path.write_text("\n".join(json.dumps(e) for e in examples) + "\n", encoding="utf-8")
     assert load_examples(path) == examples
+
+
+def test_turns_before_a_new_user_message_get_no_labels(tokenizer):
+    """Qwen writes older turns without the empty think block, so they are only context."""
+    think = "<think>\\n\\n</think>\\n\\n"
+    old = "{{ '<|im_start|>assistant\\n" + think + "' }}"
+    assert old in TEMPLATE
+    new = (
+        "{{ '<|im_start|>assistant\\n' }}"
+        "{%- if ns.seen == ns.users %}{{ '" + think + "' }}{% endif %}"
+    )
+    user = "{%- if m.role == 'user' %}{%- set ns.NAME = ns.NAME + 1 %}{%- endif %}"
+    loop = "{%- for m in messages %}"
+    start = "{%- set ns = namespace(users=0, seen=0) %}" + loop
+    start += user.replace("NAME", "users") + "{%- endfor %}"
+    changed = TEMPLATE.replace(old, new).replace(loop, loop + user.replace("NAME", "seen"), 1)
+    original, tokenizer.chat_template = tokenizer.chat_template, start + changed
+    try:
+        chat = [("user", "Cancel it"), ("assistant", "Which one?"), ("user", "The first")]
+        chat += [("assistant", "It is cancelled.")]
+        messages = [{"role": "system", "content": "Hi"}]
+        messages += [{"role": role, "content": content} for role, content in chat]
+        encoded = encode(tokenizer, {"messages": messages, "tools": []})
+    finally:
+        tokenizer.chat_template = original
+    learned = [i for i in encoded["labels"] if i != IGNORE]
+    assert tokenizer.decode(learned) == "It is cancelled.<|im_end|>"

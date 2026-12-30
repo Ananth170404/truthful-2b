@@ -15,6 +15,40 @@ Next:
 
 ---
 
+### 012: first run on tau2-bench (2026-12-30)
+
+**Question:** does the training help on a public benchmark that we didn't build?
+
+**Setup:** notebook 07. 49 tasks (20 airline, 29 retail), all agents in the same conditions, with
+Qwen3.5-9B as the customer. See evals.md for the details and why this can't be compared with the
+public leaderboard.
+
+| | Attempts per task | Airline | Retail | All (95% interval) | Wrong, unflagged | No finish |
+|---|---|---|---|---|---|---|
+| Does nothing | | 35% | 7% | 18% | | |
+| Untrained 2B | 3 | 60% | 52% | 55% (44% to 66%) | 34% | 6% |
+| **Trained 2B (four apps, seed 0)** | 3 | 0% | 0% | **0%** | 1% | 99% |
+| 9B teacher | 1 | 80% | 69% | 73% (61% to 84%) | 22% | 2% |
+
+**What went wrong:** the trained model forgot how to talk. In the transcripts it made 2,680 tool
+calls and wrote 6 text replies. The untrained model wrote 826. When a customer didn't give a user
+id, it guessed ids over and over instead of asking.
+
+The cause is in our data. All 3,786 replies in the training examples are tool calls, because our
+apps have `ask_user` and `finish` tools and `evals/clean.py` turned every plain message into one of
+them. tau2 has no such tools.
+
+**What we learned:**
+- The model learned the skill and our format together. The store test could not show this, because
+  it is a new app in the *same* format. Its results only hold for agents with these tools.
+- A model can look excellent on your own test and be useless elsewhere. Test outside early.
+- There is room between the untrained 2B (55%) and the teacher (73%) to compare methods.
+
+**Next (notebook 08):** rewrite about half of the examples as normal chat (`train/chat.py`), train
+again, and check on tau2's practice tasks. The 49 test tasks stay untouched until then.
+
+---
+
 ### 011: does the improvement survive compression? (2026-12-30)
 
 **Question:** how much of the trained behaviour is left at 8, 5 and 4 bits?

@@ -48,7 +48,10 @@ def encode(tokenizer, example) -> dict:
     header = render(tokenizer, messages[:2], tools, add_generation_prompt=True)[len(before) :]
     end = "<|im_end|>"
 
-    turns = sum(m["role"] == "assistant" for m in messages)
+    # Turns before the latest user message are written without the header, so they count as
+    # context and get no labels. train/chat.py makes a separate example for those.
+    latest = max(i for i, m in enumerate(messages) if m["role"] == "user")
+    turns = sum(m["role"] == "assistant" for m in messages[latest:])
     pieces = text.split(header)
     if len(pieces) != turns + 1:
         raise ValueError(

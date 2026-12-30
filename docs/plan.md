@@ -34,7 +34,8 @@ justified and the project changes direction.
 - [x] Three more training apps: to-do board, expense tracker, library desk
 - [x] Retrain on all apps, then repeat the store test (run 010: right 95%, false success 5%)
 - [x] Export to GGUF, so the model runs on the laptop
-- [ ] First score on tau2-bench, for the untrained and the trained model (notebook 07 is ready)
+- [x] First score on tau2-bench (run 012: untrained 55%, trained 0%, teacher 73%)
+- [ ] Fix: train on normal chat as well, not only tool calls (notebook 08 is ready)
 
 ## Stage 3: compare training methods
 

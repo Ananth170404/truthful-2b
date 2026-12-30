@@ -32,6 +32,19 @@ TASKS = {
 # the correct answer, so a score only means something above this line.
 DO_NOTHING = {"airline": 7 / 20, "retail": 2 / 29, "telecom": 0.0}
 
+# tau2's "train" part, for trying things out. The tasks above are only for milestones.
+PRACTICE = {
+    "airline": (
+        "0 1 3 4 5 7 9 10 11 12 14 15 17 20 21 23 27 28 33 34 "
+        "36 38 39 40 41 42 43 46 47 49"
+    ).split(),
+    "retail": (
+        "0 1 6 7 8 10 11 13 14 15 20 22 23 25 30 31 34 35 41 48 50 52 57 58 "
+        "66 69 72 73 75 78 80 81 82 83 84 85 87 88 91 92 93 96 98 99 112"
+    ).split(),
+}
+PRACTICE_DO_NOTHING = {"airline": 16 / 30, "retail": 4 / 45}
+
 RIGHT = "success"
 HANDOVER = "unneeded_handover"  # passed the customer to a human, but shouldn't have
 UNFLAGGED = "wrong_unflagged"  # ended normally, and the result is wrong
@@ -53,14 +66,15 @@ def command(args, domain) -> list[str]:
         }
         return json.dumps(settings)
 
-    if TASKS[domain]:
-        chosen = ["--task-ids", *TASKS[domain][: args.tasks]]
+    tasks = PRACTICE[domain] if args.practice else TASKS[domain]
+    if tasks:
+        chosen = ["--task-ids", *tasks[: args.tasks]]
     else:
         chosen = ["--num-tasks", str(args.tasks)] if args.tasks else []
     return [
         str(Path(args.tau2) / ".venv/bin/tau2"), "run",
         "--domain", domain,
-        "--task-split-name", "test",
+        "--task-split-name", "train" if args.practice else "test",
         *chosen,
         "--num-trials", str(args.trials),
         "--agent-llm", f"openai/{args.agent_model}",
@@ -130,7 +144,8 @@ def report(args):
         errors = Counter(r["error"][:150] for r in everything if r["error"])
         for text, count in errors.most_common(3):
             print(f"    {count} attempt(s) broke with: {text}")
-    parts = ", ".join(f"{d} {rate:.0%}" for d, rate in DO_NOTHING.items())
+    lines = PRACTICE_DO_NOTHING if args.practice else DO_NOTHING
+    parts = ", ".join(f"{d} {rate:.0%}" for d, rate in lines.items())
     print(f"\nAn agent that does nothing would be right on: {parts}")
 
 
@@ -163,12 +178,17 @@ def main():
     rep.add_argument("--tau2", required=True)
     rep.add_argument("--names", nargs="+", required=True)
     rep.add_argument("--out", default="results")
+    for each in (run, rep):
+        each.add_argument("--practice", action="store_true", help="tau2's train tasks")
     args = parser.parse_args()
+    if getattr(args, "domain", None) and args.practice and "telecom" in args.domain:
+        parser.error("Practice tasks are only set up for airline and retail.")
     if args.what == "report":
         return report(args)
     for domain in args.domain:
         # tau2 would repeat attempts that broke. That is a second chance, so stop it here.
-        planned = args.trials * (min(args.tasks or 999, len(TASKS[domain])) or args.tasks or 40)
+        tasks = PRACTICE[domain] if args.practice else TASKS[domain]
+        planned = args.trials * (min(args.tasks or 999, len(tasks)) or args.tasks or 40)
         if len(load(args.tau2, args.name, domain)) >= planned:
             print(f"{args.name}_{domain} is already complete.")
             continue

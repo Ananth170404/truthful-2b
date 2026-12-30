@@ -81,6 +81,9 @@ it and reads the results. Our setup:
 | Handover | It passed the customer to a human when it shouldn't have |
 | No finish | Too many steps, or a reply that couldn't be used |
 
+For trying things out there is `--practice`: 75 tasks from tau2's "train" part (30 airline, 45
+retail). Doing nothing scores 53% and 9% on those.
+
 Three things to keep in mind:
 1. **Doing nothing already scores 35% on airline** and 7% on retail, because in some tasks
    refusing is correct. A score only means something above that line.

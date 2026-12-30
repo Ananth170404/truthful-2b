@@ -14,7 +14,12 @@ an app neither was tuned for: 100 online store tasks, 2 attempts each.
 | Qwen3.5-9B, the teacher | 96% | 4% |
 
 The four-app result is the average of two training runs (97% and 92% right). We built this test
-ourselves. Public benchmarks come next. Details are in the [experiment log](docs/experiments.md).
+ourselves. Details are in the [experiment log](docs/experiments.md).
+
+**Known problem, being fixed.** On the public tau2-bench this trained model scores **0%**, against
+55% untrained and 73% for the teacher (49 tasks, our own setup, not comparable with the
+leaderboard). All its training examples were tool calls, so it forgot how to simply talk to a
+customer. The results above only hold for agents that have our `ask_user` and `finish` tools.
 
 **On a laptop.** Compressed and run on an RTX 3050 (6 GB), on the 20 calendar tasks:
 
@@ -111,7 +116,8 @@ evals/               checker.py (right or wrong), metrics.py (scores), run_eval.
                      tau2.py (the public tau2-bench benchmark)
 agents/              scripted.py (fake agents), llm.py (models behind a server),
                      local.py (models loaded directly, with a trained adapter)
-train/               data.py (tokenizing), sft.py (LoRA and QLoRA), merge.py (adapter into model)
+train/               data.py (tokenizing), sft.py (LoRA and QLoRA), merge.py (adapter into model),
+                     chat.py (rewrite examples as plain chat)
 notebooks/           Kaggle notebooks
 configs/             model settings
 tests/               tests for the tools and the checker
