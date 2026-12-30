@@ -45,6 +45,10 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-30 | Measure compression in llama.cpp, not Ollama | Ollama writes the prompts differently from training, so its score would mix two effects. See evals.md |
 | 2026-12-30 | Compare 8-bit with 4-bit first | They are the two ends. 5-bit only matters if 4-bit is clearly worse |
 | 2026-12-30 | Use the 8-bit version on the laptop | Run 011: 4-bit triples false success, 5-bit gives up more often, and 8-bit fits easily in 6 GB |
+| 2026-12-30 | tau2-bench 1.0.1, only tasks scored with code | Free, exact and repeatable. Version 2.0 needs paid judges |
+| 2026-12-30 | Qwen3.5-9B plays the customer | Free on Kaggle. The cost: no comparison with the public leaderboard |
+| 2026-12-30 | Count unusable replies in tau2 as failures, with no retries | tau2 leaves them out, which would flatter a weak model |
+| 2026-12-30 | Always report the do-nothing score next to tau2 results | It is 35% on airline, so a raw score can mislead |
 
 ## Still open
 

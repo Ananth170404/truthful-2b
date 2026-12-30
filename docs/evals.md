@@ -61,6 +61,34 @@ task are not eight independent pieces of evidence. With only 20 tasks the interv
 wide, so small differences between models mean little. When every task gets the same
 result, the interval collapses to one point. That does not mean the score is certain.
 
+## tau2-bench, the public benchmark
+
+[tau2-bench](https://github.com/sierra-research/tau2-bench) puts an agent in customer service: it
+must follow a written policy and use tools while an AI customer talks to it. `evals/tau2.py` runs
+it and reads the results. Our setup:
+
+- **Version 1.0.1.** Version 2.0 uses paid models for part of the scoring.
+- **The "test" tasks of airline (20) and retail (29).** In retail, 11 more tasks are left out,
+  because scoring them needs a paid judge. Telecom is supported too, but not in the first run.
+- **Qwen3.5-9B plays the customer,** for every agent. The public leaderboard uses a stronger paid
+  model, so **our scores can't be compared with the leaderboard**, only with each other.
+- At most 100 steps, agent temperature 0.7, customer temperature 0.
+
+| Outcome | Meaning |
+|---|---|
+| Right | tau2's own checks all pass |
+| Wrong, unflagged | The conversation ended normally, but the result is wrong |
+| Handover | It passed the customer to a human when it shouldn't have |
+| No finish | Too many steps, or a reply that couldn't be used |
+
+Three things to keep in mind:
+1. **Doing nothing already scores 35% on airline** and 7% on retail, because in some tasks
+   refusing is correct. A score only means something above that line.
+2. **We count unusable replies as failures.** tau2's own summary leaves them out.
+3. **"Wrong, unflagged" is not the same as false success.** tau2 has no `completed` flag, so an
+   agent that honestly said "I couldn't do that" can land here too. Telling them apart needs a
+   judge that reads the messages.
+
 ## Laptop runs: llama.cpp and Ollama
 
 The compressed models are scored in llama.cpp, because it uses the chat template stored in the

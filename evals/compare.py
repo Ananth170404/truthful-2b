@@ -12,6 +12,7 @@ import random
 from collections import defaultdict
 
 from evals.checker import FALSE_SUCCESS, RIGHT
+from evals.tau2 import UNFLAGGED
 
 
 def load(path) -> list[dict]:
@@ -50,12 +51,15 @@ def main():
     parser.add_argument("second")
     args = parser.parse_args()
     first, second = load(args.first), load(args.second)
-    print(f"{'':<16}{'first':>8}{'second':>8}{'change':>9}   95% interval of the change")
-    for label, wanted in (("Right", RIGHT), ("False success", {FALSE_SUCCESS})):
+    print(f"{'':<18}{'first':>8}{'second':>8}{'change':>9}   95% interval of the change")
+    rows = [("Right", RIGHT), ("False success", {FALSE_SUCCESS})]
+    if any(r["outcome"] == UNFLAGGED for r in first + second):  # results of tau2-bench
+        rows[1] = ("Wrong, unflagged", {UNFLAGGED})
+    for label, wanted in rows:
         c = compare(first, second, wanted)
         low, high = c["ci95"]
         print(
-            f"{label:<16}{c['first']:>8.0%}{c['second']:>8.0%}{c['change']:>+9.0%}"
+            f"{label:<18}{c['first']:>8.0%}{c['second']:>8.0%}{c['change']:>+9.0%}"
             f"   {low:+.0%} to {high:+.0%}"
         )
 

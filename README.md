@@ -107,7 +107,8 @@ envs/train_apps/     three more training apps: board.py, expenses.py, library.py
 envs/store_app/      a different app, only for the locked test of 100 tasks
 evals/               checker.py (right or wrong), metrics.py (scores), run_eval.py,
                      show.py (read transcripts), compare.py (compare two runs),
-                     collect.py (let the teacher solve tasks), clean.py (keep good ones)
+                     collect.py (let the teacher solve tasks), clean.py (keep good ones),
+                     tau2.py (the public tau2-bench benchmark)
 agents/              scripted.py (fake agents), llm.py (models behind a server),
                      local.py (models loaded directly, with a trained adapter)
 train/               data.py (tokenizing), sft.py (LoRA and QLoRA), merge.py (adapter into model)

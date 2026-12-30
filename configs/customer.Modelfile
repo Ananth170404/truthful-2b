@@ -1,0 +1,4 @@
+# Qwen3.5-9B in 8-bit, playing the customer in tau2-bench (and the teacher as an agent).
+# tau2 conversations are long, so it gets twice the usual room.
+FROM qwen3.5:9b-q8_0
+PARAMETER num_ctx 16384
