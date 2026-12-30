@@ -39,6 +39,8 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-29 | Don't train on the retail part of AReaL-tau2-data | It is also about store orders, so it would spoil the locked test |
 | 2026-12-29 | Three new training apps, with 5 in 16 tasks needing a question | Asking was the weak spot. Many tasks look unclear but can be solved by looking, so that "always ask" doesn't work either |
 | 2026-12-29 | Train twice with different seeds from now on | One run can't show whether a difference is luck |
+| 2026-12-30 | Find a harder public test before distillation and RL | At 95% right in the store, a better method could hardly show it |
+| 2026-12-30 | Work with seed 0 from now on, but report the average of both | It has the lower held-out loss, which is a fair reason. Its store score is not |
 
 ## Still open
 

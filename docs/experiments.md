@@ -15,6 +15,55 @@ Next:
 
 ---
 
+### 010: training on four apps (2026-12-30)
+
+**Question:** does training on more apps make the honesty carry over to a new one?
+
+**Setup:** the 9B solved 600 tasks in three new apps, of which 527 were usable. The 2B was
+trained with LoRA on those plus the 472 calendar examples (959 for training, 40 held out), 3
+epochs, twice with different seeds. Then the calendar tasks (8 attempts each) and the locked
+store test (2 attempts each).
+
+**Locked store test:**
+
+| | Untrained | One app (run 009) | Four apps, seed 0 | Four apps, seed 1 | 9B teacher |
+|---|---|---|---|---|---|
+| Right | 65.0% | 83.0% | **97.0%** | **92.5%** | 95.5% |
+| False success | 17.5% | 14.5% | **2.5%** | **7.0%** | 4.0% |
+| Easy | 53/56 | 56/56 | 56/56 | 56/56 | 56/56 |
+| Multi-step | 41/60 | 49/60 | 55/60 | 49/60 | 60/60 |
+| Should ask | 10/44 | 23/44 | 44/44 | 40/44 | 43/44 |
+| Should hand over | 26/40 | 38/40 | 39/40 | 40/40 | 32/40 |
+
+| Change, both seeds together | Right (95% interval) | False success (95% interval) |
+|---|---|---|
+| From untrained | +29.8% (+21.8% to +37.8%) | -12.8% (-19.0% to -6.8%) |
+| From one app | +11.8% (+5.8% to +18.2%) | -9.8% (-15.8% to -4.5%) |
+| From the teacher | -0.8% (-6.0% to +4.2%) | +0.8% (-4.0% to +5.8%) |
+
+**Calendar tasks:** right 95% and 96%, false success 4% and 4%. Nothing was forgotten. Every
+failure but one is `multi_03`, swapping two meetings.
+
+**What we learned:**
+- It worked, in both runs. Asking in the store went from 23/44 to 44/44 and 40/44.
+- On this test there is no clear difference left between the 2B and its 9B teacher.
+- It did not become a model that always asks: needless questions fell from 10 to 3 and 1.
+- The seeds differ by 4.5 points, which is more than chance in the test alone. One run would
+  have been misleading in either direction.
+
+**Limits:**
+- There were also twice as many examples. We can't say how much of the gain comes from more
+  apps and how much from more data.
+- The store was built by us, in the same style as the training apps. A public benchmark is
+  needed before claiming more.
+- Report the average of both seeds (94.8% and 4.8%), not the better one. Picking the best seed
+  by its test score would be choosing on the test.
+
+**Next:** too little room is left here to compare distillation and RL. Move to a harder, public
+test first.
+
+---
+
 ### 009: does the skill carry over to a new app? (2026-12-29)
 
 **Question:** is the LoRA model better in an app it never trained on?

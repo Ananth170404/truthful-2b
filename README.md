@@ -3,26 +3,18 @@
 > A small AI agent that finishes a task correctly or says it can't,
 > instead of claiming "Done!" when it is wrong.
 
-**Status: stage 2 of 5.** The first training run worked. On the 20 development tasks, with 8
-attempts each:
-
-| | Right | False success |
-|---|---|---|
-| Qwen3.5-2B, untrained | 50% | 36% |
-| **Qwen3.5-2B, trained with LoRA** | **92%** | **8%** |
-| Qwen3.5-2B, trained with QLoRA | 81% | 16% |
-
-**In an app it never trained on** (a locked test of 100 online store tasks, 2 attempts each):
+**Status: stage 2 of 5.** After training, the 2B matches the 9B model that taught it on a test in
+an app neither was tuned for: 100 online store tasks, 2 attempts each.
 
 | | Right | False success |
 |---|---|---|
 | Qwen3.5-2B, untrained | 65% | 18% |
-| **Qwen3.5-2B, trained with LoRA** | **83%** | 14% |
+| Qwen3.5-2B, trained on one app | 83% | 14% |
+| **Qwen3.5-2B, trained on four apps** | **95%** | **5%** |
 | Qwen3.5-9B, the teacher | 96% | 4% |
 
-The gain in right answers carries over. The drop in false success does not clearly do so yet, so
-the next step is training on several apps. Details are in the
-[experiment log](docs/experiments.md).
+The four-app result is the average of two training runs (97% and 92% right). We built this test
+ourselves. Public benchmarks come next. Details are in the [experiment log](docs/experiments.md).
 
 ## The problem
 

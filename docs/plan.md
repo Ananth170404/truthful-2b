@@ -32,9 +32,14 @@ justified and the project changes direction.
 - [x] LoRA and QLoRA on the same data; keep the better one (LoRA, run 008)
 - [x] First result on the locked store test (run 009: right improved, false success did not)
 - [x] Three more training apps: to-do board, expense tracker, library desk
-- [ ] Retrain on all apps, then repeat the store test
+- [x] Retrain on all apps, then repeat the store test (run 010: right 95%, false success 5%)
+- [ ] Export to GGUF, so the model runs in Ollama on the laptop
+- [ ] First score on tau2-bench, for the untrained and the trained model
 
 ## Stage 3: compare training methods
+
+Only useful on a test with room to improve. The store test no longer has it, so this waits
+for the first tau2-bench score.
 
 Each starts from the stage 2 model and gets the same GPU limit.
 
