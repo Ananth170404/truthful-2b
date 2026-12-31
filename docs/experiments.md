@@ -15,6 +15,56 @@ Next:
 
 ---
 
+### 013: teaching the model to talk again (2026-12-31)
+
+**Question:** does adding plain chat to the training data fix the collapse on tau2-bench?
+
+**Setup:** notebook 08. The same 999 solutions, about half rewritten as normal chat
+(`train/chat.py`, `--chat-share 0.5`). Two seeds, 1,136 training examples each, 73 to 75 minutes
+on one T4. Seed 0 then took 75 tau2 *practice* tasks, once each. The tau2 test tasks and the store
+test were not used.
+
+**Calendar tasks (8 attempts each):**
+
+| | Right | False success |
+|---|---|---|
+| Tool calls only (run 010, two seeds) | 95%, 96% | 4%, 4% |
+| Half chat (two seeds) | 93%, 96% | 4%, 4% |
+
+**tau2 practice tasks (1 attempt each):**
+
+| | Airline (30) | Retail (45) | All (75) | Wrong, unflagged | No finish |
+|---|---|---|---|---|---|
+| Does nothing | 53% | 9% | 27% | | |
+| Untrained 2B | 43% | 47% | 45% | 43% | 12% |
+| Half chat, seed 0 | 53% | 47% | 49% | 43% | 3% |
+
+Change in "right": +4% (-8% to +16%). Change in "wrong, unflagged": 0% (-13% to +12%).
+
+**The same attempts, split by what the task needs:**
+
+| | Untrained 2B | Half chat |
+|---|---|---|
+| A change must be made (54 tasks) | 20 right (37%) | 18 right (33%) |
+| No change is correct (21 tasks) | 14 right (67%) | 19 right (90%) |
+
+**What we learned:**
+- The collapse is fixed, and the calendar skill is kept. The cause found in run 012 was right.
+- On tau2 the training gives no clear gain yet. It is not better at tasks that need a change. The
+  small rise comes from tasks where making no change is correct, and it may be luck.
+- Finished but wrong retail attempts are mostly partly done (9) or have wrong details (8). In one, the
+  customer wanted two items exchanged. The model exchanged one and said both were done.
+- Our training apps have nothing like this: no written policy, no requests with several parts that
+  must be done together, and at most one question.
+
+**Limits:** one attempt per task, one seed on tau2, and a 9B as the customer, which also makes
+mistakes of its own.
+
+**Next:** a harder training app with a policy and requests with several parts, then on-policy
+distillation and RL on it.
+
+---
+
 ### 012: first run on tau2-bench (2026-12-30)
 
 **Question:** does the training help on a public benchmark that we didn't build?

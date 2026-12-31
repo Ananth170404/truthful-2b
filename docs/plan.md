@@ -35,7 +35,8 @@ justified and the project changes direction.
 - [x] Retrain on all apps, then repeat the store test (run 010: right 95%, false success 5%)
 - [x] Export to GGUF, so the model runs on the laptop
 - [x] First score on tau2-bench (run 012: untrained 55%, trained 0%, teacher 73%)
-- [ ] Fix: train on normal chat as well, not only tool calls (notebook 08 is ready)
+- [x] Fix: train on normal chat as well (run 013: practice tasks 49% right against 45% untrained)
+- [ ] A harder training app: written policy, requests with several parts, plain chat
 
 ## Stage 3: compare training methods
 

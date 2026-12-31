@@ -16,10 +16,14 @@ an app neither was tuned for: 100 online store tasks, 2 attempts each.
 The four-app result is the average of two training runs (97% and 92% right). We built this test
 ourselves. Details are in the [experiment log](docs/experiments.md).
 
-**Known problem, being fixed.** On the public tau2-bench this trained model scores **0%**, against
+**It did not carry over to a public benchmark at first.** On the public tau2-bench this trained model scores **0%**, against
 55% untrained and 73% for the teacher (49 tasks, our own setup, not comparable with the
 leaderboard). All its training examples were tool calls, so it forgot how to simply talk to a
 customer. The results above only hold for agents that have our `ask_user` and `finish` tools.
+
+Training on normal chat as well fixed the collapse and kept the calendar score. On 75 tau2 practice
+tasks it is now level with the untrained model (49% against 45%, which may be luck). Doing better
+than that is the next step.
 
 **On a laptop.** Compressed and run on an RTX 3050 (6 GB), on the 20 calendar tasks:
 
