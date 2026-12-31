@@ -36,7 +36,17 @@ justified and the project changes direction.
 - [x] Export to GGUF, so the model runs on the laptop
 - [x] First score on tau2-bench (run 012: untrained 55%, trained 0%, teacher 73%)
 - [x] Fix: train on normal chat as well (run 013: practice tasks 49% right against 45% untrained)
-- [ ] A harder training app: written policy, requests with several parts, plain chat
+- [x] Change of plan: public training data instead of a harder app of our own
+
+### From here on, with public data only
+
+- [ ] Prepare AReaL-tau2-data: rebuild chats, clean, remove tau2 overlap, split 80/20 (notebook 09 is ready)
+- [ ] Off-policy KD: LoRA on the ready-made chats
+- [ ] On-policy KD: the 2B tries tasks, the 9B guides each step
+- [ ] RL (GRPO) on the same tasks, and both together
+- [ ] LLM judge for false "Done" claims, checked against about 100 labels by hand
+- [ ] 8-bit, 5-bit and 4-bit of the best model
+- [ ] All versions in one table on the tau2 test tasks
 
 ## Stage 3: compare training methods
 

@@ -51,6 +51,10 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-30 | Always report the do-nothing score next to tau2 results | It is 35% on airline, so a raw score can mislead |
 | 2026-12-30 | Rewrite half of the training examples as plain chat | Run 012: trained only on tool calls, the model could no longer talk to a customer |
 | 2026-12-30 | Try things on tau2's train tasks, keep its test tasks for milestones | Otherwise we would slowly tune the model to the test |
+| 2026-12-31 | Train on public data (AReaL-tau2-data) instead of building a harder app | Others can repeat it, and it fits tau2-bench, which is public too |
+| 2026-12-31 | Use all three areas and split 80/20 by task | The usual setup, so easier to compare. The cost: the store test is no longer an unseen area for new models |
+| 2026-12-31 | Remove public chats and tasks that resemble a tau2 task | Otherwise the test score would partly be memory |
+| 2026-12-31 | Train with tau2's own system prompt and tools | Run 012 showed what happens when training and test look different |
 
 ## Still open
 

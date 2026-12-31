@@ -121,7 +121,8 @@ evals/               checker.py (right or wrong), metrics.py (scores), run_eval.
 agents/              scripted.py (fake agents), llm.py (models behind a server),
                      local.py (models loaded directly, with a trained adapter)
 train/               data.py (tokenizing), sft.py (LoRA and QLoRA), merge.py (adapter into model),
-                     chat.py (rewrite examples as plain chat)
+                     chat.py (rewrite examples as plain chat),
+                     public.py (prepare the public AReaL data)
 notebooks/           Kaggle notebooks
 configs/             model settings
 tests/               tests for the tools and the checker
