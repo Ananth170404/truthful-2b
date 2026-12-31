@@ -76,9 +76,13 @@ def load_teacher(name, dtype):
     import torch
     from transformers import AutoModelForImageTextToText
 
-    return AutoModelForImageTextToText.from_pretrained(
+    from train.attention import use_sliced_attention
+
+    model = AutoModelForImageTextToText.from_pretrained(
         name, dtype=getattr(torch, dtype), device_map="auto"
     ).eval()
+    use_sliced_attention(model)  # otherwise a long chat doesn't fit
+    return model
 
 
 def main():
@@ -129,6 +133,8 @@ def main():
     words = sum(len(lesson["places"]) for lesson in lessons)
     covered = torch.cat([lesson["scores"].exp().sum(-1) for lesson in lessons]).mean()
     print(f"Scored {words} tokens in {(time.time() - start) / 60:.1f} minutes ({dtype}).")
+    peaks = [torch.cuda.max_memory_allocated(i) / 2**30 for i in range(torch.cuda.device_count())]
+    print("Peak GPU memory:", ", ".join(f"{peak:.1f} GB" for peak in peaks))
     print(f"The saved tokens hold {covered:.2%} of the teacher's probability.")
 
 

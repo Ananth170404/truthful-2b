@@ -58,6 +58,7 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-31 | Leave telecom out for now | Most of its public chats are marked wrong or can't be used (run 014) |
 | 2026-12-31 | Start again from the untrained 2B, with public data only | One clear chain of versions to compare |
 | 2026-12-31 | On-policy KD starts from the untrained 2B, like off-policy KD | Shows what each method does alone. Continuing from the off-policy model comes after |
+| 2026-12-31 | The 9B teacher computes attention in slices of 512 tokens (`train/attention.py`) | A chat of 10,500 tokens needed tables of 3.3 GB each and ran out of memory on a T4. Same result, 0.2 GB per slice |
 | 2026-12-31 | Learn from the reverse KL divergence to the 9B, on the 2B's own words | It costs most where the 2B likes a word that the teacher doesn't |
 | 2026-12-31 | Save the teacher's top 100 tokens per place, and treat the rest as one | All 248,000 would take hundreds of GB. The notebook prints how much probability the 100 cover |
 | 2026-12-31 | The teacher runs in 16-bit over both GPUs, while nothing else is loaded | It fits only that way, and it is the exact model, not a compressed one |

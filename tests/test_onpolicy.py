@@ -101,3 +101,24 @@ def test_the_student_moves_towards_the_teacher(tmp_path):
     again, later = teach(tmp_path / "one", "two")
     assert again == pytest.approx(after, abs=0.01)  # it continues where the first round ended
     assert later < again
+
+
+def test_sliced_attention_gives_the_same_result(monkeypatch):
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+    from train import attention
+
+    model = tiny(0).eval()
+    ids = torch.randint(0, 30, (1, 50))
+    with torch.no_grad():
+        normal = model(input_ids=ids).logits
+        calls = []
+        original = attention.sliced_attention
+        monkeypatch.setattr(attention, "SLICE", 7)
+        monkeypatch.setattr(
+            attention, "sliced_attention", lambda *a, **k: calls.append(1) or original(*a, **k)
+        )
+        attention.use_sliced_attention(model)
+        sliced = model(input_ids=ids, use_cache=False).logits
+    assert calls
+    assert torch.allclose(normal, sliced, atol=1e-4)
