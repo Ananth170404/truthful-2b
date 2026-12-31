@@ -122,7 +122,8 @@ agents/              scripted.py (fake agents), llm.py (models behind a server),
                      local.py (models loaded directly, with a trained adapter)
 train/               data.py (tokenizing), sft.py (LoRA and QLoRA), merge.py (adapter into model),
                      chat.py (rewrite examples as plain chat),
-                     public.py (prepare the public AReaL data)
+                     public.py (prepare the public AReaL data),
+                     rollout.py, teacher.py, onpolicy.py (on-policy distillation)
 notebooks/           Kaggle notebooks
 configs/             model settings
 tests/               tests for the tools and the checker

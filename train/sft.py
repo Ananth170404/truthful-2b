@@ -79,11 +79,25 @@ def reply_loss(model, inputs, piece=256):
 
 
 def run_training(model, tokenizer, train_set, check_set, args, precision) -> dict:
-    """Train and return the numbers worth writing down."""
+    """Tokenize the examples and train on them."""
+    from train.data import encode
+
+    limit = getattr(args, "max_tokens", None)
+    train_data = [encode(tokenizer, e, limit) for e in train_set]
+    check_data = [encode(tokenizer, e, limit) for e in check_set]
+    if args.max_steps > 0:  # a trial should use the longest examples, to test the memory
+        train_data.sort(key=lambda e: -len(e["input_ids"]))
+        train_data = train_data[: args.max_steps * 8]
+    return train_with(model, train_data, check_data, args, precision, loss=reply_loss)
+
+
+def train_with(model, train_data, check_data, args, precision, loss, **changes) -> dict:
+    """Train with a loss function of our own, and return the numbers worth writing down.
+
+    loss(model, example) returns a sum over tokens, and how many tokens that is.
+    """
     import torch
     from transformers import Trainer, TrainingArguments
-
-    from train.data import encode
 
     for p in model.parameters():
         if p.requires_grad:
@@ -91,16 +105,22 @@ def run_training(model, tokenizer, train_set, check_set, args, precision) -> dic
 
     def collate(batch):
         # One example at a time, so there is no padding to worry about.
-        return {k: torch.tensor([batch[0][k]]) for k in batch[0]}
+        first = batch[0]
+        if "input_ids" in first:
+            return {k: torch.tensor([v]) for k, v in first.items()}
+        return dict(first)
 
+    options = {
+        "gradient_accumulation_steps": 8,
+        "learning_rate": 2e-4,
+        **changes,
+    }
     settings = TrainingArguments(
         output_dir=str(Path(args.out) / "checkpoints"),
         per_device_train_batch_size=1,
         per_device_eval_batch_size=1,
-        gradient_accumulation_steps=8,
         num_train_epochs=args.epochs,
         max_steps=args.max_steps,
-        learning_rate=2e-4,
         lr_scheduler_type="cosine",
         warmup_steps=0 if args.max_steps > 0 else 10,
         weight_decay=0.01,
@@ -111,31 +131,27 @@ def run_training(model, tokenizer, train_set, check_set, args, precision) -> dic
         remove_unused_columns=False,
         report_to="none",
         seed=args.seed,
+        **options,
         **precision,
     )
     dtype = torch.float16 if precision.get("fp16") else torch.bfloat16
     mixed = bool(precision.get("fp16") or precision.get("bf16"))
+    device = next(model.parameters()).device.type
 
-    class ReplyTrainer(Trainer):
+    class OwnLoss(Trainer):
         def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
-            with torch.autocast(inputs["input_ids"].device.type, dtype=dtype, enabled=mixed):
-                total, count = reply_loss(model, inputs)
+            with torch.autocast(device, dtype=dtype, enabled=mixed):
+                total, count = loss(model, inputs)
             # Trainer divides by the number of examples itself, unless it passes the count.
             if num_items_in_batch is not None and self.model_accepts_loss_kwargs:
                 count = num_items_in_batch
-            loss = total / count
-            return (loss, {}) if return_outputs else loss
+            return (total / count, {}) if return_outputs else total / count
 
-    limit = getattr(args, "max_tokens", None)
-    train_data = [encode(tokenizer, e, limit) for e in train_set]
-    if args.max_steps > 0:  # a trial should use the longest examples, to test the memory
-        train_data.sort(key=lambda e: -len(e["input_ids"]))
-        train_data = train_data[: args.max_steps * 8]
-    trainer = ReplyTrainer(
+    trainer = OwnLoss(
         model=model,
         args=settings,
         train_dataset=train_data,
-        eval_dataset=[encode(tokenizer, e, limit) for e in check_set],
+        eval_dataset=check_data,
         data_collator=collate,
     )
     loss_before = trainer.evaluate()["eval_loss"]
@@ -145,8 +161,8 @@ def run_training(model, tokenizer, train_set, check_set, args, precision) -> dic
     loss_after = trainer.evaluate()["eval_loss"]
     peak = torch.cuda.max_memory_allocated() / 1e9 if torch.cuda.is_available() else 0
     return {
-        "examples": len(train_set),
-        "tokens": sum(len(e["input_ids"]) for e in train_data),
+        "examples": len(train_data),
+        "tokens": sum(len(e["input_ids"] if "input_ids" in e else e["ids"]) for e in train_data),
         "steps": trainer.state.global_step,
         "minutes": round(minutes, 1),
         "peak_memory_gb": round(peak, 1),

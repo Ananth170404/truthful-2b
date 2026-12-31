@@ -42,7 +42,7 @@ justified and the project changes direction.
 
 - [x] Prepare AReaL-tau2-data: 1,512 chats for training, 350 for checking (run 014)
 - [ ] Off-policy KD: LoRA on the ready-made chats (notebook 10 is ready)
-- [ ] On-policy KD: the 2B tries tasks, the 9B guides each step
+- [ ] On-policy KD: the 2B tries tasks, the 9B guides each step (notebook 11 is ready)
 - [ ] RL (GRPO) on the same tasks, and both together
 - [ ] LLM judge for false "Done" claims, checked against about 100 labels by hand
 - [ ] 8-bit, 5-bit and 4-bit of the best model

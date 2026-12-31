@@ -84,6 +84,10 @@ it and reads the results. Our setup:
 For trying things out there is `--practice`: 75 tasks from tau2's "train" part (30 airline, 45
 retail). Doing nothing scores 53% and 9% on those.
 
+The public RL tasks (`train/rollout.py`) are played in the same way, each with its own database. A
+check of 240 of them: all can be solved with the given actions, and doing nothing is right in 4%
+(airline) and 2.5% (retail).
+
 Three things to keep in mind:
 1. **Doing nothing already scores 35% on airline** and 7% on retail, because in some tasks
    refusing is correct. A score only means something above that line.
