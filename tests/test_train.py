@@ -188,3 +188,51 @@ def test_turns_before_a_new_user_message_get_no_labels(tokenizer):
         tokenizer.chat_template = original
     learned = [i for i in encoded["labels"] if i != IGNORE]
     assert tokenizer.decode(learned) == "It is cancelled.<|im_end|>"
+
+
+def test_reply_loss_is_the_normal_loss():
+    """Scoring only the replies, in pieces, must not change the loss or the gradients."""
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    from train.sft import reply_loss
+
+    torch.manual_seed(0)
+    config = transformers.Qwen3_5TextConfig(
+        vocab_size=100, hidden_size=32, intermediate_size=64, num_hidden_layers=4,
+        num_attention_heads=2, num_key_value_heads=1, head_dim=16, linear_num_key_heads=2,
+        linear_num_value_heads=2, linear_key_head_dim=8, linear_value_head_dim=8,
+    )  # fmt: skip
+    model = transformers.Qwen3_5ForCausalLM(config)
+    ids = torch.randint(0, 100, (1, 60))
+    labels = ids.clone()
+    labels[:, :20] = labels[:, 35:45] = IGNORE
+    batch = {"input_ids": ids, "attention_mask": torch.ones_like(ids), "labels": labels}
+    results = []
+    for way in ("normal", "pieces"):
+        model.zero_grad()
+        if way == "normal":
+            loss = model(**batch).loss
+        else:
+            total, count = reply_loss(model, batch, piece=7)
+            assert count == 30
+            loss = total / count
+        loss.backward()
+        results.append([loss.detach(), *(p.grad.clone() for p in model.parameters())])
+    for normal, pieces in zip(*results):
+        assert torch.allclose(normal, pieces, atol=1e-5)
+
+
+def test_long_chats_are_cut_after_a_whole_reply(tokenizer):
+    chat = [{"role": "system", "content": "Hi"}, {"role": "user", "content": "Go"}]
+    for i in range(6):
+        call = {"id": "x", "type": "function", "function": {"name": f"step{i}", "arguments": "{}"}}
+        chat.append({"role": "assistant", "content": "", "tool_calls": [call]})
+        chat.append({"role": "tool", "content": "ok"})
+    chat.append({"role": "assistant", "content": "Done."})
+    whole = encode(tokenizer, {"messages": chat, "tools": []})
+    size = len(whole["input_ids"])
+    part = encode(tokenizer, {"messages": chat, "tools": []}, max_tokens=size // 2)
+    assert len(part["input_ids"]) <= size // 2
+    assert part["input_ids"] == whole["input_ids"][: len(part["input_ids"])]
+    assert tokenizer.decode(part["input_ids"]).endswith("<|im_end|>")
+    assert encode(tokenizer, {"messages": chat, "tools": []}, max_tokens=size) == whole

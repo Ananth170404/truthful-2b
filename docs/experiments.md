@@ -15,6 +15,37 @@ Next:
 
 ---
 
+### 014: preparing the public data (2026-12-31)
+
+**Source:** [AReaL-tau2-data](https://huggingface.co/datasets/inclusionAI/AReaL-tau2-data), Apache
+2.0. Notebook 09. The file has one line per reply. Put together, that is 2,499 chats.
+
+| | Airline | Retail | Telecom |
+|---|---|---|---|
+| Chats | 999 | 1,000 | 500 |
+| Marked as wrong | 124 | 8 | 320 |
+| Could not be used | 5 | 0 | 175 |
+| Same as a tau2 test task | 0 | 0 | 1 |
+| **Training (about 80%)** | **720** | **792** | 3 |
+| **Checking (about 20%)** | **150** | **200** | 1 |
+
+- **Good fit:** 358 of 720 airline chats and 519 of 792 retail chats make two or more changes. That is
+  what our own data lacked (run 013). More than half of the replies are plain text.
+- **Telecom is left out of training.** At most 180 of its 500 chats are not marked as wrong, and
+  nearly all of those contain tool results without a matching call.
+- **Little overlap with tau2.** Besides the one chat above, 3 of 1,982 RL tasks were removed because
+  they resemble tau2's practice tasks. The check compares changes, wording and ids, so a task that was
+  only reworded could still slip through.
+- **Long:** half of the airline chats are over 11,800 tokens, of which 5,100 are tau2's rules and tools.
+
+**Two changes to training because of the length:**
+1. Only the agent's replies are scored, in small pieces. The loss and the trained weights are the
+   same as with the normal trainer (checked on short examples), with far less memory.
+2. The chat template writes older replies the same way as the newest one, so a chat is one example
+   instead of about seven. The changed template is saved with the model.
+
+---
+
 ### 013: teaching the model to talk again (2026-12-31)
 
 **Question:** does adding plain chat to the training data fix the collapse on tau2-bench?

@@ -55,6 +55,8 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-31 | Use all three areas and split 80/20 by task | The usual setup, so easier to compare. The cost: the store test is no longer an unseen area for new models |
 | 2026-12-31 | Remove public chats and tasks that resemble a tau2 task | Otherwise the test score would partly be memory |
 | 2026-12-31 | Train with tau2's own system prompt and tools | Run 012 showed what happens when training and test look different |
+| 2026-12-31 | Leave telecom out for now | Most of its public chats are marked wrong or can't be used (run 014) |
+| 2026-12-31 | Start again from the untrained 2B, with public data only | One clear chain of versions to compare |
 
 ## Still open
 

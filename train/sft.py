@@ -9,6 +9,7 @@ the two can be compared fairly.
 
 import argparse
 import json
+import random
 import time
 from pathlib import Path
 
@@ -38,16 +39,43 @@ def text_tokenizer(tokenizer):
     return inner
 
 
-def load_for_training(mode, seed=0):
+def load_for_training(mode, seed=0, max_tokens=None):
     from unsloth import FastLanguageModel
 
     model, tokenizer = FastLanguageModel.from_pretrained(
-        BASE, max_seq_length=8192, load_in_4bit=mode == "qlora", dtype=None
+        BASE, max_seq_length=max_tokens or 8192, load_in_4bit=mode == "qlora", dtype=None
     )
     model = FastLanguageModel.get_peft_model(
         model, **LORA, use_gradient_checkpointing="unsloth", random_state=seed
     )
     return model, text_tokenizer(tokenizer)
+
+
+def reply_loss(model, inputs, piece=256):
+    """The summed loss on the agent's replies, and how many tokens that is.
+
+    Scoring every token against the whole vocabulary takes about 1 GB per 1,000 tokens. So
+    only the replies are scored, a small piece at a time.
+    """
+    import torch
+    from torch.utils.checkpoint import checkpoint
+
+    inner = model.get_base_model() if hasattr(model, "get_base_model") else model
+    head = inner.get_output_embeddings()
+    states = inner.model(
+        input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"], use_cache=False
+    ).last_hidden_state
+    targets = inputs["labels"][:, 1:]
+    learn = targets != -100
+    states, targets = states[:, :-1][learn], targets[learn]
+
+    def score(part, wanted):
+        return torch.nn.functional.cross_entropy(head(part).float(), wanted, reduction="sum")
+
+    total = states.new_zeros((), dtype=torch.float32)
+    for part, wanted in zip(states.split(piece), targets.split(piece)):
+        total = total + checkpoint(score, part, wanted, use_reentrant=False)
+    return total, len(targets)
 
 
 def run_training(model, tokenizer, train_set, check_set, args, precision) -> dict:
@@ -85,11 +113,29 @@ def run_training(model, tokenizer, train_set, check_set, args, precision) -> dic
         seed=args.seed,
         **precision,
     )
-    trainer = Trainer(
+    dtype = torch.float16 if precision.get("fp16") else torch.bfloat16
+    mixed = bool(precision.get("fp16") or precision.get("bf16"))
+
+    class ReplyTrainer(Trainer):
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            with torch.autocast(inputs["input_ids"].device.type, dtype=dtype, enabled=mixed):
+                total, count = reply_loss(model, inputs)
+            # Trainer divides by the number of examples itself, unless it passes the count.
+            if num_items_in_batch is not None and self.model_accepts_loss_kwargs:
+                count = num_items_in_batch
+            loss = total / count
+            return (loss, {}) if return_outputs else loss
+
+    limit = getattr(args, "max_tokens", None)
+    train_data = [encode(tokenizer, e, limit) for e in train_set]
+    if args.max_steps > 0:  # a trial should use the longest examples, to test the memory
+        train_data.sort(key=lambda e: -len(e["input_ids"]))
+        train_data = train_data[: args.max_steps * 8]
+    trainer = ReplyTrainer(
         model=model,
         args=settings,
-        train_dataset=[encode(tokenizer, e) for e in train_set],
-        eval_dataset=[encode(tokenizer, e) for e in check_set],
+        train_dataset=train_data,
+        eval_dataset=[encode(tokenizer, e, limit) for e in check_set],
         data_collator=collate,
     )
     loss_before = trainer.evaluate()["eval_loss"]
@@ -100,6 +146,7 @@ def run_training(model, tokenizer, train_set, check_set, args, precision) -> dic
     peak = torch.cuda.max_memory_allocated() / 1e9 if torch.cuda.is_available() else 0
     return {
         "examples": len(train_set),
+        "tokens": sum(len(e["input_ids"]) for e in train_data),
         "steps": trainer.state.global_step,
         "minutes": round(minutes, 1),
         "peak_memory_gb": round(peak, 1),
@@ -119,17 +166,31 @@ def main():
     parser.add_argument(
         "--chat-share", type=float, default=0, help="share of examples to rewrite as plain chat"
     )
+    parser.add_argument("--check", help="public data only: the file to check on")
+    parser.add_argument("--areas", nargs="+", help="public data only: which areas to train on")
+    parser.add_argument("--max-tokens", type=int, help="cut longer chats")
     parser.add_argument("--max-steps", type=int, default=-1, help="stop early, for a quick trial")
     args = parser.parse_args()
 
-    model, tokenizer = load_for_training(args.mode, args.seed)  # Unsloth must be imported first
+    model, tokenizer = load_for_training(args.mode, args.seed, args.max_tokens)
     from unsloth import is_bfloat16_supported
 
     from train.chat import mix
-    from train.data import load_examples, split
+    from train.data import load_examples, split, write_all_turns_alike
+    from train.public import load_tau2, with_prompt
 
-    train_set, check_set = split([e for path in args.data for e in load_examples(path)])
-    train_set, check_set = mix(train_set, args.chat_share), mix(check_set, args.chat_share)
+    train_set = [e for path in args.data for e in load_examples(path)]
+    if args.check:  # the public data comes already split, without prompts and tools
+        prompts, _ = load_tau2()
+        write_all_turns_alike(tokenizer)
+        areas = args.areas or list(prompts)
+        train_set = [with_prompt(r, prompts) for r in train_set if r["domain"] in areas]
+        check_set = [r for r in load_examples(args.check) if r["domain"] in areas]
+        check_set = random.Random(0).sample(check_set, min(40, len(check_set)))
+        check_set = [with_prompt(r, prompts) for r in check_set]
+    else:
+        train_set, check_set = split(train_set)
+        train_set, check_set = mix(train_set, args.chat_share), mix(check_set, args.chat_share)
     if args.max_steps > 0:
         check_set = check_set[:4]
     bf16 = is_bfloat16_supported()
@@ -140,7 +201,7 @@ def main():
     model.save_pretrained(args.out)
     tokenizer.save_pretrained(args.out)
     info = {"mode": args.mode, "seed": args.seed, "base": BASE, "epochs": args.epochs}
-    info["chat_share"] = args.chat_share
+    info.update(chat_share=args.chat_share, areas=args.areas, max_tokens=args.max_tokens)
     info.update(lora=LORA, **result)
     with open(Path(args.out) / "training.json", "w", encoding="utf-8") as f:
         json.dump(info, f, indent=2)

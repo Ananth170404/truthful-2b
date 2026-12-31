@@ -36,21 +36,43 @@ def _plain(function) -> dict:
     return {"name": function["name"], "arguments": fixed}
 
 
-def encode(tokenizer, example) -> dict:
+OLDER_TURNS = "loop.index0 > ns.last_query_index"
+
+
+def write_all_turns_alike(tokenizer):
+    """Change Qwen's chat template so that older replies look the same as the newest one.
+
+    Normally the empty think block is only written after the latest user message. Then a chat
+    with seven user messages needs seven training examples. With this, one is enough. The
+    changed template is saved with the model, so it is also used when the model runs.
+    """
+    template = tokenizer.chat_template
+    if template.count(OLDER_TURNS) != 1:
+        raise ValueError("Qwen's chat template has changed. Update OLDER_TURNS in train/data.py.")
+    tokenizer.chat_template = template.replace(OLDER_TURNS, "true")
+
+
+def encode(tokenizer, example, max_tokens=None) -> dict:
     """Tokenize one example. Only the assistant's turns get labels.
 
     The model must learn to write tool calls, not to imitate the user or the calendar.
+    A chat longer than max_tokens is cut after the last reply that still fits.
     """
     messages, tools = example["messages"], example["tools"]
     text = render(tokenizer, messages, tools)
     # Exactly what the model is given before it starts to write a turn.
-    before = render(tokenizer, messages[:2], tools)
-    header = render(tokenizer, messages[:2], tools, add_generation_prompt=True)[len(before) :]
+    user = next(m for m in messages if m["role"] == "user")
+    before = render(tokenizer, [messages[0], user], tools)
+    header = render(tokenizer, [messages[0], user], tools, add_generation_prompt=True)
+    header = header[len(before) :]
     end = "<|im_end|>"
 
-    # Turns before the latest user message are written without the header, so they count as
-    # context and get no labels. train/chat.py makes a separate example for those.
-    latest = max(i for i, m in enumerate(messages) if m["role"] == "user")
+    # Unless write_all_turns_alike was used, turns before the latest user message are written
+    # without the header. They count as context and get no labels.
+    replies = sum(m["role"] == "assistant" for m in messages)
+    latest = 0
+    if text.count(header) != replies:
+        latest = max(i for i, m in enumerate(messages) if m["role"] == "user")
     turns = sum(m["role"] == "assistant" for m in messages[latest:])
     pieces = text.split(header)
     if len(pieces) != turns + 1:
@@ -59,6 +81,7 @@ def encode(tokenizer, example) -> dict:
             "The chat template must have changed."
         )
     ids, labels = [], []
+    fits = 0  # where the last reply ends that is within max_tokens
 
     def add(part, learn):
         tokens = tokenizer(part, add_special_tokens=False)["input_ids"]
@@ -70,7 +93,11 @@ def encode(tokenizer, example) -> dict:
         reply, _, rest = piece.partition(end)
         add(header, learn=False)
         add(reply + end, learn=True)
+        if max_tokens is None or len(ids) <= max_tokens:
+            fits = len(ids)
         add(rest, learn=False)
+    if max_tokens is not None and len(ids) > max_tokens:
+        ids, labels = ids[:fits], labels[:fits]
     return {"input_ids": ids, "attention_mask": [1] * len(ids), "labels": labels}
 
 
