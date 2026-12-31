@@ -174,7 +174,8 @@ def main():
     if out.exists():  # continue an interrupted run
         with open(out, encoding="utf-8") as f:
             finished = {(r["id"], r["seed"]) for r in map(json.loads, f)}
-    jobs = [(t, s) for s in range(args.samples) for t in tasks if (t["id"], s) not in finished]
+    # All attempts at one task together, so that a time limit leaves whole groups.
+    jobs = [(t, s) for t in tasks for s in range(args.samples) if (t["id"], s) not in finished]
     lock, start, right = threading.Lock(), time.time(), []
 
     def work(job):

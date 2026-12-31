@@ -15,6 +15,79 @@ Next:
 
 ---
 
+### 016: on-policy KD from the untrained 2B (2026-12-31)
+
+**Question:** does the 2B get better when the 9B corrects its own conversations?
+
+**Setup:** notebook 11. Three rounds. In each, the 2B tried 150 public tasks, the 9B scored its
+words, and the 2B trained on that for about an hour. Conversations were cut at 8,192 tokens, the
+same limit as in run 015. Then one attempt at each of the 75 practice tasks. About 9.5 hours.
+
+**Result:**
+
+| | Untrained | Off-policy KD (015) | On-policy KD |
+|---|---|---|---|
+| Right | 45% | 39% | **52%** |
+| Wrong, unflagged | 43% | 49% | **29%** |
+| No finish | 12% | 8% | 17% |
+
+| On-policy KD against | Right | Wrong, unflagged |
+|---|---|---|
+| Untrained | +7% (-8% to +21%) | -13% (-27% to 0%) |
+| Off-policy KD | +13% (0% to +28%) | -20% (-35% to -7%) |
+
+**What we learned:**
+- With the same limit on length, on-policy KD made fewer false claims than off-policy KD. Against
+  the untrained 2B the gain is likely but not proven: one seed, one attempt per task.
+- Retail went from 47% to 58%, airline stayed at 43%. In airline it solved 1 of the 13 tasks
+  that need a change.
+- Part of the drop in false claims is chats that didn't finish. 9 of those 13 broke because the
+  conversation grew past the 16,384 tokens that our own servers allow. The untrained 2B hit the
+  same limit 7 times.
+- The distance to the 9B on new conversations went 0.120, 0.085, 0.085 at the start of the three
+  rounds, and success on the public tasks stayed at 47%, 50%, 48%. The third round added little.
+- "held_out_loss" in training.json is measured on conversations that were also trained on.
+
+**Next:** RL from this model, with room for longer conversations.
+
+---
+
+### 015: off-policy KD on public chats, with the chats cut too short (2026-12-31)
+
+**Question:** does the untrained 2B get better at tau2 by copying the public chats?
+
+**Setup:** notebook 10. LoRA, one seed, one pass over 1,512 airline and retail chats, 5.2 hours
+on one T4. Longer chats didn't fit in memory, so every chat was cut at 8,192 tokens. Then one
+attempt at each of the 75 practice tasks.
+
+**Result:**
+
+| | Untrained | Trained | Change (95% interval) |
+|---|---|---|---|
+| Right | 45% | 39% | -7% (-19% to +5%) |
+| Wrong, unflagged | 43% | 49% | +7% (-7% to +20%) |
+
+Airline stayed at 43%. Retail went from 47% to 36%. Loss on held-out chats fell from 0.58 to
+0.19. So it did learn to write like the chats, but not to solve more tasks. The drop is within
+the noise.
+
+**What we learned:**
+- The cut removed about half of what the 2B should learn, and always the end of a chat. Only
+  about 42% of the bookings, refunds and other changes were left (measured on every third chat).
+- It ended with nothing changed, although something should have been, in 7 retail tasks (1
+  before).
+- It picked up the habit of calling several tools at once (104 turns, 0 before), also for two
+  changes to the same order. The first one locks the order, so the second one fails.
+- The public chats hardly ever show a tool error (8 in all 1,512), so they don't teach how to
+  recover from one. The trained 2B ran into more errors than the untrained one.
+
+The cut is the most likely cause, but only a run without it can show that.
+
+**Next:** attention in slices (`train/attention.py`), so that up to 16,384 tokens should fit.
+That keeps about 92% of the agent's words. Then the same run again.
+
+---
+
 ### 014: preparing the public data (2026-12-31)
 
 **Source:** [AReaL-tau2-data](https://huggingface.co/datasets/inclusionAI/AReaL-tau2-data), Apache

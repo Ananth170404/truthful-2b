@@ -59,6 +59,11 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-31 | Start again from the untrained 2B, with public data only | One clear chain of versions to compare |
 | 2026-12-31 | On-policy KD starts from the untrained 2B, like off-policy KD | Shows what each method does alone. Continuing from the off-policy model comes after |
 | 2026-12-31 | The 9B teacher computes attention in slices of 512 tokens (`train/attention.py`) | A chat of 10,500 tokens needed tables of 3.3 GB each and ran out of memory on a T4. Same result, 0.2 GB per slice |
+| 2026-12-31 | The 2B trains with sliced attention too, and notebooks stop below 12,288 tokens | Run 015 trained on half-cut chats without saying so. Training now prints how much is left |
+| 2026-12-31 | RL starts from the on-policy KD model, and the off-policy run is not repeated | Few GPU hours are left. On-policy KD won with the same limit on length (run 016) |
+| 2026-12-31 | GRPO with 4 attempts per task and tau2's own check as the reward: 1 for right, 0 for everything else | Simple, and no judge that the 2B could learn to fool |
+| 2026-12-31 | Conversations may have 32,768 tokens in RL and in tests from now on | 9 of the 13 unfinished chats in run 016 hit the old limit of 16,384. The on-policy model is tested again, to keep the comparison fair |
+| 2026-12-31 | Before RL, check that no token in a conversation is one that the server would never pick | Finds mistakes in how the text is rebuilt before they spoil the training |
 | 2026-12-31 | Learn from the reverse KL divergence to the 9B, on the 2B's own words | It costs most where the 2B likes a word that the teacher doesn't |
 | 2026-12-31 | Save the teacher's top 100 tokens per place, and treat the rest as one | All 248,000 would take hundreds of GB. The notebook prints how much probability the 100 cover |
 | 2026-12-31 | The teacher runs in 16-bit over both GPUs, while nothing else is loaded | It fits only that way, and it is the exact model, not a compressed one |

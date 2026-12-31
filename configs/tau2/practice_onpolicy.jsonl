@@ -1,0 +1,75 @@
+{"task_id": "airline_3", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 10, "seconds": 39.57734507299756}
+{"task_id": "airline_0", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 10, "seconds": 51.10128563600301}
+{"task_id": "airline_1", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 24, "seconds": 98.79796109699964}
+{"task_id": "airline_4", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 22, "seconds": 115.6076770619984}
+{"task_id": "airline_7", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "Unterminated string starting at: line 1 column 92 (char 91)", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_11", "level": "airline", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 18, "seconds": 76.57546951199765}
+{"task_id": "airline_9", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 20, "seconds": 129.53916157099957}
+{"task_id": "airline_5", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 22, "seconds": 224.56518844600214}
+{"task_id": "airline_12", "level": "airline", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 24, "seconds": 172.9269423959995}
+{"task_id": "airline_15", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16442 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_14", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "Expecting value: line 1 column 570 (char 569)", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_10", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16631 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_17", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 28, "seconds": 149.23248095999952}
+{"task_id": "airline_20", "level": "airline", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 14, "seconds": 124.43728788899898}
+{"task_id": "airline_28", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 8, "seconds": 29.773851154001022}
+{"task_id": "airline_21", "level": "airline", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 30, "seconds": 179.19355789900146}
+{"task_id": "airline_27", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16528 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_23", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "Expecting ',' delimiter: line 1 column 277 (char 276)", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_36", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 10, "seconds": 86.41949453299821}
+{"task_id": "airline_33", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16640 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_40", "level": "airline", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 12, "seconds": 28.987338724997244}
+{"task_id": "airline_34", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16519 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_39", "level": "airline", "attempt": 0, "outcome": "unneeded_handover", "ended": "user_stop", "error": null, "steps": 28, "seconds": 116.47217135200117}
+{"task_id": "airline_41", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 22, "seconds": 119.44858208399819}
+{"task_id": "airline_43", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 24, "seconds": 92.96651266800109}
+{"task_id": "airline_46", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 12, "seconds": 48.014909902998625}
+{"task_id": "airline_47", "level": "airline", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 14, "seconds": 47.64337476900255}
+{"task_id": "airline_38", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16456 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}
+{"task_id": "airline_49", "level": "airline", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 10, "seconds": 66.37653609799963}
+{"task_id": "airline_42", "level": "airline", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16511 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}
+{"task_id": "retail_7", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 28, "seconds": 214.88047187999837}
+{"task_id": "retail_1", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 24, "seconds": 235.42748916900018}
+{"task_id": "retail_0", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 20, "seconds": 239.6327402930001}
+{"task_id": "retail_6", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 32, "seconds": 304.0794813089997}
+{"task_id": "retail_10", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 22, "seconds": 95.32983778499693}
+{"task_id": "retail_11", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 30, "seconds": 167.9650229320032}
+{"task_id": "retail_8", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 32, "seconds": 219.9650127040004}
+{"task_id": "retail_14", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 32, "seconds": 147.52514254000198}
+{"task_id": "retail_13", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 26, "seconds": 196.93078881899783}
+{"task_id": "retail_15", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 22, "seconds": 141.24467586500396}
+{"task_id": "retail_22", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 32, "seconds": 156.08000970399735}
+{"task_id": "retail_20", "level": "retail", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16725 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}
+{"task_id": "retail_25", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 22, "seconds": 237.443682146004}
+{"task_id": "retail_23", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 40, "seconds": 319.3968948740003}
+{"task_id": "retail_30", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 42, "seconds": 216.36986241200066}
+{"task_id": "retail_34", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 20, "seconds": 145.5507706339995}
+{"task_id": "retail_31", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 42, "seconds": 238.41572149399872}
+{"task_id": "retail_35", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 28, "seconds": 220.82635890699748}
+{"task_id": "retail_48", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 26, "seconds": 126.54910248299711}
+{"task_id": "retail_50", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 18, "seconds": 108.51910878700437}
+{"task_id": "retail_41", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 24, "seconds": 300.00553798900364}
+{"task_id": "retail_57", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 20, "seconds": 107.45719317100156}
+{"task_id": "retail_52", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 20, "seconds": 146.28567316500266}
+{"task_id": "retail_69", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 24, "seconds": 105.30603972999961}
+{"task_id": "retail_66", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 22, "seconds": 126.36199688100169}
+{"task_id": "retail_73", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 20, "seconds": 93.9135549509956}
+{"task_id": "retail_58", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 28, "seconds": 259.2670487229989}
+{"task_id": "retail_75", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 22, "seconds": 115.81458339500387}
+{"task_id": "retail_72", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 24, "seconds": 255.1844764730049}
+{"task_id": "retail_81", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 26, "seconds": 122.13536408100481}
+{"task_id": "retail_78", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 26, "seconds": 237.91527580800175}
+{"task_id": "retail_82", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 28, "seconds": 256.5976584930031}
+{"task_id": "retail_83", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 28, "seconds": 186.15306636800233}
+{"task_id": "retail_84", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 28, "seconds": 106.71212391299923}
+{"task_id": "retail_80", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 26, "seconds": 452.8492337339994}
+{"task_id": "retail_88", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 24, "seconds": 126.6991287520068}
+{"task_id": "retail_87", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 40, "seconds": 184.64027774499846}
+{"task_id": "retail_85", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 36, "seconds": 234.99309878799977}
+{"task_id": "retail_93", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 22, "seconds": 115.90960723399621}
+{"task_id": "retail_96", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 26, "seconds": 275.8720439329991}
+{"task_id": "retail_91", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 44, "seconds": 388.83626284899947}
+{"task_id": "retail_92", "level": "retail", "attempt": 0, "outcome": "success", "ended": "user_stop", "error": null, "steps": 30, "seconds": 437.443204272}
+{"task_id": "retail_98", "level": "retail", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "Unterminated string starting at: line 1 column 39 (char 38)", "steps": 0, "seconds": 0.0}
+{"task_id": "retail_112", "level": "retail", "attempt": 0, "outcome": "wrong_unflagged", "ended": "user_stop", "error": null, "steps": 40, "seconds": 197.97849353199854}
+{"task_id": "retail_99", "level": "retail", "attempt": 0, "outcome": "no_finish", "ended": "infrastructure_error", "error": "litellm.BadRequestError: OpenAIException - request (16566 tokens) exceeds the available context size (16384 tokens), try increasing it", "steps": 0, "seconds": 0.0}

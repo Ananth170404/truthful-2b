@@ -108,17 +108,25 @@ def test_sliced_attention_gives_the_same_result(monkeypatch):
     pytest.importorskip("transformers")
     from train import attention
 
-    model = tiny(0).eval()
+    model = tiny(0).double()  # in 64-bit, only real differences are left
     ids = torch.randint(0, 30, (1, 50))
-    with torch.no_grad():
-        normal = model(input_ids=ids).logits
-        calls = []
-        original = attention.sliced_attention
-        monkeypatch.setattr(attention, "SLICE", 7)
-        monkeypatch.setattr(
-            attention, "sliced_attention", lambda *a, **k: calls.append(1) or original(*a, **k)
-        )
-        attention.use_sliced_attention(model)
-        sliced = model(input_ids=ids, use_cache=False).logits
+
+    def run():
+        model.zero_grad()
+        logits = model(input_ids=ids, use_cache=False).logits
+        logits.square().mean().backward()
+        return logits.detach(), [p.grad.clone() for p in model.parameters()]
+
+    normal, normal_grads = run()
+    calls = []
+    original = attention.sliced_attention
+    monkeypatch.setattr(attention, "SLICE", 7)
+    monkeypatch.setattr(
+        attention, "sliced_attention", lambda *a, **k: calls.append(1) or original(*a, **k)
+    )
+    attention.use_sliced_attention(model)
+    sliced, sliced_grads = run()
     assert calls
-    assert torch.allclose(normal, sliced, atol=1e-4)
+    assert torch.allclose(normal, sliced, atol=1e-5)
+    for one, other in zip(normal_grads, sliced_grads):
+        assert torch.allclose(one, other, atol=1e-5)

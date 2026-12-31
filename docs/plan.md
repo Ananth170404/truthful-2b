@@ -41,9 +41,11 @@ justified and the project changes direction.
 ### From here on, with public data only
 
 - [x] Prepare AReaL-tau2-data: 1,512 chats for training, 350 for checking (run 014)
-- [ ] Off-policy KD: LoRA on the ready-made chats (notebook 10 is ready)
-- [ ] On-policy KD: the 2B tries tasks, the 9B guides each step (notebook 11 is ready)
-- [ ] RL (GRPO) on the same tasks, and both together
+- [ ] Off-policy KD: LoRA on the ready-made chats (run 015: no gain, but the chats were cut in
+      half; repeat with whole chats, notebook 10)
+- [x] On-policy KD: the 2B tries tasks, the 9B guides each step (run 016: right 52%, wrong
+      without saying so 29%)
+- [ ] RL (GRPO) on new public tasks, starting from the on-policy model (notebook 12 is ready)
 - [ ] LLM judge for false "Done" claims, checked against about 100 labels by hand
 - [ ] 8-bit, 5-bit and 4-bit of the best model
 - [ ] All versions in one table on the tau2 test tasks

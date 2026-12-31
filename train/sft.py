@@ -42,12 +42,15 @@ def text_tokenizer(tokenizer):
 def load_for_training(mode, seed=0, max_tokens=None):
     from unsloth import FastLanguageModel
 
+    from train.attention import use_sliced_attention
+
     model, tokenizer = FastLanguageModel.from_pretrained(
         BASE, max_seq_length=max_tokens or 8192, load_in_4bit=mode == "qlora", dtype=None
     )
     model = FastLanguageModel.get_peft_model(
         model, **LORA, use_gradient_checkpointing="unsloth", random_state=seed
     )
+    use_sliced_attention(model)  # without it, chats above 8,192 tokens don't fit on a T4
     return model, text_tokenizer(tokenizer)
 
 
@@ -80,18 +83,28 @@ def reply_loss(model, inputs, piece=256):
 
 def run_training(model, tokenizer, train_set, check_set, args, precision) -> dict:
     """Tokenize the examples and train on them."""
-    from train.data import encode
+    from train.data import IGNORE, encode
+
+    def to_learn(examples):
+        return sum(label != IGNORE for e in examples for label in e["labels"])
 
     limit = getattr(args, "max_tokens", None)
     train_data = [encode(tokenizer, e, limit) for e in train_set]
     check_data = [encode(tokenizer, e, limit) for e in check_set]
+    if limit:
+        whole = to_learn([encode(tokenizer, e) for e in train_set])
+        kept = to_learn(train_data) / whole
+        print(f"{kept:.0%} of the agent's words are left after cutting at {limit} tokens.")
     if args.max_steps > 0:  # a trial should use the longest examples, to test the memory
         train_data.sort(key=lambda e: -len(e["input_ids"]))
         train_data = train_data[: args.max_steps * 8]
-    return train_with(model, train_data, check_data, args, precision, loss=reply_loss)
+    result = train_with(model, train_data, check_data, args, precision, loss=reply_loss)
+    return {"kept_after_cutting": round(kept, 3), **result} if limit else result
 
 
-def train_with(model, train_data, check_data, args, precision, loss, **changes) -> dict:
+def train_with(
+    model, train_data, check_data, args, precision, loss, callbacks=None, **changes
+) -> dict:
     """Train with a loss function of our own, and return the numbers worth writing down.
 
     loss(model, example) returns a sum over tokens, and how many tokens that is.
@@ -113,6 +126,9 @@ def train_with(model, train_data, check_data, args, precision, loss, **changes) 
     options = {
         "gradient_accumulation_steps": 8,
         "learning_rate": 2e-4,
+        "lr_scheduler_type": "cosine",
+        "warmup_steps": 0 if args.max_steps > 0 else 10,
+        "eval_strategy": "epoch",
         **changes,
     }
     settings = TrainingArguments(
@@ -121,11 +137,8 @@ def train_with(model, train_data, check_data, args, precision, loss, **changes) 
         per_device_eval_batch_size=1,
         num_train_epochs=args.epochs,
         max_steps=args.max_steps,
-        lr_scheduler_type="cosine",
-        warmup_steps=0 if args.max_steps > 0 else 10,
         weight_decay=0.01,
         logging_steps=1 if args.max_steps > 0 else 10,
-        eval_strategy="epoch",
         save_strategy="no",
         prediction_loss_only=True,
         remove_unused_columns=False,
@@ -153,6 +166,7 @@ def train_with(model, train_data, check_data, args, precision, loss, **changes) 
         train_dataset=train_data,
         eval_dataset=check_data,
         data_collator=collate,
+        callbacks=callbacks,
     )
     loss_before = trainer.evaluate()["eval_loss"]
     start = time.time()
