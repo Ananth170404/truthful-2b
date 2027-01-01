@@ -59,6 +59,8 @@ Add a row whenever something important is chosen or changed.
 | 2026-12-31 | Start again from the untrained 2B, with public data only | One clear chain of versions to compare |
 | 2026-12-31 | On-policy KD starts from the untrained 2B, like off-policy KD | Shows what each method does alone. Continuing from the off-policy model comes after |
 | 2026-12-31 | The 9B teacher computes attention in slices of 512 tokens (`train/attention.py`) | A chat of 10,500 tokens needed tables of 3.3 GB each and ran out of memory on a T4. Same result, 0.2 GB per slice |
+| 2027-01-01 | One more on-policy KD run, on whole conversations, before the final test | In run 016 the teacher saw only about 40% of the 2B's words. This is the last training run, whatever it shows |
+| 2027-01-01 | The 49 test tasks wait until all models are ready | So that they are used only once |
 | 2026-12-31 | The 2B trains with sliced attention too, and notebooks stop below 12,288 tokens | Run 015 trained on half-cut chats without saying so. Training now prints how much is left |
 | 2026-12-31 | RL starts from the on-policy KD model, and the off-policy run is not repeated | Few GPU hours are left. On-policy KD won with the same limit on length (run 016) |
 | 2026-12-31 | GRPO with 4 attempts per task and tau2's own check as the reward: 1 for right, 0 for everything else | Simple, and no judge that the 2B could learn to fool |

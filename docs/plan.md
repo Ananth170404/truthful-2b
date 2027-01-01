@@ -45,7 +45,9 @@ justified and the project changes direction.
       half; repeat with whole chats, notebook 10)
 - [x] On-policy KD: the 2B tries tasks, the 9B guides each step (run 016: right 52%, wrong
       without saying so 29%)
-- [ ] RL (GRPO) on new public tasks, starting from the on-policy model (notebook 12 is ready)
+- [x] RL (GRPO) on new public tasks, starting from the on-policy model (run 017: no gain)
+- [ ] On-policy KD on whole conversations, going on from run 016 (notebook 14 is ready)
+- [ ] Final test: 49 tau2 test tasks, 3 attempts, four models (notebook 13 is ready)
 - [ ] LLM judge for false "Done" claims, checked against about 100 labels by hand
 - [ ] 8-bit, 5-bit and 4-bit of the best model
 - [ ] All versions in one table on the tau2 test tasks

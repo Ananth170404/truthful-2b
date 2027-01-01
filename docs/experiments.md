@@ -15,7 +15,49 @@ Next:
 
 ---
 
+### 017: RL (GRPO) after on-policy KD (2027-01-01)
+
+**Question:** does the on-policy model get better when it learns from which of its own attempts
+were right?
+
+**Setup:** notebook 12, 10.3 hours on two T4s. 6 rounds, 168 new public tasks, up to 4 attempts
+each, 670 conversations. Conversations may now have 32,768 tokens. Then the 75 practice tasks,
+also with the on-policy model again, so that both had the same room.
+
+**Result:**
+
+| | Untrained (16k) | On-policy KD (16k) | On-policy KD (32k) | + RL (32k) |
+|---|---|---|---|---|
+| Right | 45% | 52% | 52% | 51% |
+| Wrong, unflagged | 43% | 29% | 41% | 37% |
+| No finish | 12% | 17% | 4% | 5% |
+
+RL against on-policy KD (both 32k): right -1% (-11% to +8%), wrong, unflagged -4% (-15% to +7%).
+
+**What we learned:**
+- No measurable gain from RL.
+- Only 47 of the 168 tasks had both right and wrong attempts. The others teach nothing, so RL
+  learned from less than a third of the conversations. Success on new tasks went 61%, 46%, 60%,
+  52%, 63%, 60%, with no clear direction.
+- The technical side worked: 0.01 to 0.04% odd tokens in the rounds, no crash, and 16,000 tokens
+  fit in 9.3 GB.
+- **Correction to run 016:** the low share of false claims (29%) didn't hold up. With room for
+  longer conversations it is 41%, close to the untrained 43%. Chats that used to break now finish,
+  and some of them finish wrong. Chance plays a part as well: the same model got the same result
+  on only 53 of the 75 tasks.
+- The gain of on-policy KD over the cut off-policy KD in right answers (+13%) showed up again
+  (+1% to +25%). Both used the same limit in training, but the windows in this test differ.
+- One attempt at 75 tasks is too little to see changes below about 10 points.
+
+**Next:** no more training. The 49 test tasks with 3 attempts each, all models with the same room
+(notebook 13).
+
+---
+
 ### 016: on-policy KD from the untrained 2B (2026-12-31)
+
+**Note:** run 017 repeated this test with room for longer conversations. Right answers stayed at
+52%, but the share of false claims went up to 41%.
 
 **Question:** does the 2B get better when the 9B corrects its own conversations?
 

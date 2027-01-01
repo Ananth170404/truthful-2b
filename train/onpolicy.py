@@ -10,6 +10,7 @@ the most.
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 SMALL = 1e-6  # keeps the logarithm of "all other tokens" finite
@@ -62,6 +63,21 @@ def load_start(model, folder) -> None:
         raise SystemExit(f"This adapter doesn't fit: {(result.unexpected_keys + missing)[:3]}")
 
 
+def time_limit(minutes):
+    """End the training when the time is up, and keep what was learned."""
+    from transformers import TrainerCallback
+
+    start = time.time()
+
+    class Stop(TrainerCallback):
+        def on_step_end(self, args, state, control, **kwargs):
+            if time.time() - start > minutes * 60:
+                print("Time is up for this round.", flush=True)
+                control.should_training_stop = True
+
+    return Stop()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lessons", nargs="+", required=True, help="files from train.teacher")
@@ -71,6 +87,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--max-tokens", type=int, default=12288)
     parser.add_argument("--max-steps", type=int, default=-1, help="stop early, for a quick trial")
+    parser.add_argument("--minutes", type=float, help="stop training after this long")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
@@ -97,6 +114,7 @@ def main():
         args,
         {"bf16": bf16, "fp16": not bf16},
         loss=lesson_loss,
+        callbacks=[time_limit(args.minutes)] if args.minutes else None,
         label_names=["likely"],  # so that Trainer also reports the loss when checking
         gradient_accumulation_steps=4,
         learning_rate=args.learning_rate,
